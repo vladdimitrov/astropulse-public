@@ -10,5 +10,5 @@
   const button=document.querySelector('#choose-sign'),status=document.querySelector('#sign-status'),sign=document.body.dataset.profileSign,defaultLabel=button.textContent;
   const render=()=>{const selected=read('sign',null)===sign;button.setAttribute('aria-pressed',String(selected));button.textContent=selected?'✓ Това е моята зодия':defaultLabel;};
   render();
-  button.addEventListener('click',()=>{if(write('sign',sign)){render();status.textContent='Избрано и запазено на това устройство.';}else{status.textContent='Браузърът не позволява локално запазване.';}});
+  button.addEventListener('click',()=>{if(write('sign',sign)){render();status.textContent='Избрано и запазено на това устройство.';try{window.astropulseStats?.event('sign_select');}catch{}}else{status.textContent='Браузърът не позволява локално запазване.';}});
 })();

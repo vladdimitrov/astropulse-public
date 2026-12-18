@@ -7,10 +7,10 @@
   <link rel="canonical" href="https://astropulse.eu/">
   <meta name="description" content="AstroPulse — астрология, себепознание и вдъхновение. Открий своята зодия и мисълта на деня.">
   <meta name="theme-color" content="#071226">
-  <title>AstroPulse — Мисъл на деня и зодии</title>
+  <title>AstroPulse — Твоят импулс | Зодии и вдъхновение</title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AstroPulse">
-  <meta property="og:title" content="AstroPulse — Мисъл на деня и зодии">
+  <meta property="og:title" content="AstroPulse — Твоят импулс | Зодии и вдъхновение">
   <meta property="og:description" content="Ежедневно вдъхновение, символиката на зодиите и рождените дати.">
   <meta property="og:url" content="https://astropulse.eu/">
   <meta property="og:image" content="https://astropulse.eu/art/hero.webp">
@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/style.css">
   <link rel="preload" href="/art/hero.webp" as="image">
-  <script src="/app.js" defer></script>
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
   <a class="skip" href="#home">Към съдържанието</a>
@@ -37,9 +37,8 @@
       <section class="hero" aria-labelledby="daily-title">
         <div class="hero-copy">
           <p id="greeting" class="greeting">Добро утро!</p>
-          <p class="subtitle">Твоят импулс</p>
-          <h1 id="daily-title">Мисъл на деня</h1>
-          <figure class="quote"><blockquote id="thought">Всяко начало носи нова възможност.</blockquote><figcaption>— AstroPulse</figcaption></figure>
+          <h1 id="daily-title">Твоят импулс</h1>
+          <figure class="quote"><blockquote id="thought">Всяко начало носи нова възможност.</blockquote><figcaption id="thought-credit">— AstroPulse</figcaption></figure>
           <div class="actions">
             <button type="button" class="pill primary" id="save" aria-pressed="false"><span aria-hidden="true">♡</span> Запази мисълта</button>
             <button type="button" class="share" id="share">Сподели</button>

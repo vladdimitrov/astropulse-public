@@ -1,4 +1,5 @@
-/* Preview content: original draft thoughts, not a launch-ready reviewed catalogue. */
+import { dateKey, makePool, selectDaily, attribution, shareText } from './impulse-engine.js';
+import { approvedThoughts } from './impulse-catalogue.js';
 (() => {
   'use strict';
   const $ = (s) => document.querySelector(s);
@@ -8,29 +9,7 @@
     catch { return fallback; }
   };
   const set = (key, value) => { try { localStorage.setItem(namespace + key, JSON.stringify(value)); } catch {} };
-  const thoughts = [
-    ['t01','Всяко начало носи нова възможност.'],
-    ['t02','Дай си време да откриеш радостта в малките неща.'],
-    ['t03','Една спокойна крачка напред също е напредък.'],
-    ['t04','Остави място за любопитство в днешния ден.'],
-    ['t05','Можеш да започнеш оттам, където си.'],
-    ['t06','Намери миг за благодарност и го запази.'],
-    ['t07','Нека усилията ти бъдат придружени от доброта.'],
-    ['t08','Позволи си да се зарадваш и на недовършеното.'],
-    ['t09','Днес не е нужно да знаеш всички отговори.'],
-    ['t10','Създай малко пространство за онова, което обичаш.'],
-    ['t11','Твоята стойност не се измерва с днешния резултат.'],
-    ['t12','Спокойствието може да започне с една минута тишина.'],
-    ['t13','Отнеси се към себе си със същата доброта, която даваш на другите.'],
-    ['t14','Дори в обикновен ден има нещо, което си струва да забележиш.'],
-    ['t15','Нека днешният избор бъде малко по-близо до това, което цениш.'],
-    ['t16','Не е нужно да бързаш, за да се движиш в добра посока.'],
-    ['t17','Направи място за малка радост, без да чакаш идеалния момент.'],
-    ['t18','Един искрен разговор може да направи деня по-светъл.'],
-    ['t19','Дай на новата идея време и въздух, преди да я оцениш.'],
-    ['t20','Днес можеш да бъдеш едновременно смел и нежен към себе си.'],
-    ['t21','Малките избори, които правиш с внимание, имат своята красота.']
-  ];
+  const thoughts = makePool(approvedThoughts);
   const signs = {
     aries:['Овен','Огън · кардинален знак. В традицията е свързан с инициативност, смелост и нови начала.'],
     taurus:['Телец','Земя · неподвижен знак. Символизира устойчивост, сетивност и грижа за материалния свят.'],
@@ -45,49 +24,44 @@
     aquarius:['Водолей','Въздух · неподвижен знак. Свързва се с независимост, идеи и общност.'],
     pisces:['Риби','Вода · подвижен знак. Символизира въображение, чувствителност и съпричастност.']
   };
-  const dateKey = (d) => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   function randomSeed() {
     try { return Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join(''); }
     catch { return String(Math.random()); }
   }
+  const track = (name) => { try { window.astropulseStats?.event(name); } catch {} };
   let seed = get('seed',null);
   if (typeof seed !== 'string' || !seed) { seed=randomSeed();set('seed',seed); }
-  const score = (id) => {
-    let h=2166136261;
-    for(const c of seed+':'+id) h=Math.imul(h^c.charCodeAt(0),16777619);
-    return h>>>0;
-  };
   let saved = get('favorites',[]);
   if(!Array.isArray(saved))saved=[];
   let active;
+  let history=get('seen',[]);
   function refreshDaily() {
     const now=new Date(),date=dateKey(now);
     $('#greeting').textContent=now.getHours()<12?'Добро утро!':now.getHours()<18?'Добър ден!':'Добър вечер!';
     $('#birth-title').textContent='Родените на '+new Intl.DateTimeFormat('bg',{day:'numeric',month:'long'}).format(now);
-    const previous=get('daily',null);
     if(active?.date===date)return;
-    const valid=thoughts.find(t=>t[0]===previous?.id);
-    if(previous?.date===date&&valid)active={date,id:valid[0],text:valid[1]};
-    else {
-      let seen=get('seen',[]);
-      if(!Array.isArray(seen))seen=[];
-      let candidates=thoughts.filter(t=>!seen.includes(t[0]));
-      if(!candidates.length){seen=[];candidates=thoughts.filter(t=>t[0]!==previous?.id);if(!candidates.length)candidates=thoughts;}
-      const item=[...candidates].sort((a,b)=>score(a[0])-score(b[0])||a[0].localeCompare(b[0]))[0];
-      active={date,id:item[0],text:item[1]};set('seen',[...seen,item[0]]);set('daily',{date,id:item[0]});
+    const result=selectDaily({pool:thoughts,seed,date,previous:active??get('daily',null),seen:history});
+    active=result.active;history=result.seen;set('seen',history);set('daily',{date,id:active.id});
+    $('#thought').textContent=active.text;renderAttribution($('#thought-credit'),active);renderSave();track('impulse_view');
+  }
+  function renderAttribution(element,thought) {
+    const credit=attribution(thought);
+    element.replaceChildren(document.createTextNode(credit?'— '+credit:''));
+    if(thought.source) {
+      const link=document.createElement('a');link.href=thought.source;link.target='_blank';link.rel='noopener noreferrer';
+      link.textContent='Източник';element.append(' · ',link);
     }
-    $('#thought').textContent=active.text;renderSave();
   }
   function renderSave(){
     const isSaved=saved.includes(active.id);$('#save').setAttribute('aria-pressed',String(isSaved));
     $('#save').textContent=(isSaved?'♥ Запазена мисъл':'♡ Запази мисълта');
   }
-  $('#save').addEventListener('click',()=>{saved=saved.includes(active.id)?saved.filter(id=>id!==active.id):[...saved,active.id];set('favorites',saved);renderSave();renderFavorites();});
+  $('#save').addEventListener('click',()=>{saved=saved.includes(active.id)?saved.filter(id=>id!==active.id):[...saved,active.id];set('favorites',saved);renderSave();renderFavorites();track(saved.includes(active.id)?'impulse_save':'impulse_unsave');});
   $('#share').addEventListener('click',async()=>{
-    const text=active.text+' — AstroPulse';
+    const text=shareText(active);
     try {
-      if(navigator.share){await navigator.share({text});$('#share-status').textContent='';}
-      else if(navigator.clipboard){await navigator.clipboard.writeText(text);$('#share-status').textContent='Мисълта е копирана.';}
+      if(navigator.share){await navigator.share({text});$('#share-status').textContent='';track('impulse_share');}
+      else if(navigator.clipboard){await navigator.clipboard.writeText(text);$('#share-status').textContent='Мисълта е копирана.';track('impulse_share');}
       else {$('#share-status').textContent='Копирай текста: '+text;}
     }catch(error){if(error?.name!=='AbortError')$('#share-status').textContent='Копирай текста: '+text;}
   });
@@ -99,7 +73,7 @@
     $('#sign-detail').hidden=false;
     $('#sign-name').textContent=signs[key][0];$('#sign-description').textContent=signs[key][1];
   }
-  signButtons.forEach(b=>b.addEventListener('click',()=>{set('sign',b.dataset.sign);selectSign(b.dataset.sign);}));
+  signButtons.forEach(b=>b.addEventListener('click',()=>{set('sign',b.dataset.sign);selectSign(b.dataset.sign);track('sign_select');}));
   const lastSign=get('sign',null);
   if(lastSign)selectSign(lastSign);
   const theme=$('#theme');
@@ -110,9 +84,18 @@
   document.querySelectorAll('dialog .close').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
   function renderFavorites(){
     const list=$('#favorites-list');list.replaceChildren();
-    const items=thoughts.filter(t=>saved.includes(t[0]));
+    const items=[...new Set(saved.filter(id=>typeof id==='string'))];
     if(!items.length){const p=document.createElement('p');p.textContent='Все още няма запазени мисли.';list.append(p);return;}
-    items.forEach(([id,text])=>{const row=document.createElement('div');row.className='favorite-row';const p=document.createElement('span');p.textContent=text;const remove=document.createElement('button');remove.type='button';remove.textContent='Премахни';remove.addEventListener('click',()=>{saved=saved.filter(x=>x!==id);set('favorites',saved);renderFavorites();renderSave();});row.append(p,remove);list.append(row);});
+    items.forEach(id=>{
+      const thought=thoughts.find(t=>t.id===id);
+      const row=document.createElement('div');row.className='favorite-row';
+      const body=document.createElement('div');const p=document.createElement('span');
+      p.textContent=thought?.text??'Тази мисъл вече не е налична.';body.append(p);
+      if(thought){const credit=document.createElement('div');credit.className='muted';renderAttribution(credit,thought);body.append(credit);}
+      const remove=document.createElement('button');remove.type='button';remove.textContent='Премахни';
+      remove.addEventListener('click',()=>{saved=saved.filter(x=>x!==id);set('favorites',saved);renderFavorites();renderSave();track('impulse_unsave');});
+      row.append(body,remove);list.append(row);
+    });
   }
   $('#favorites-open').addEventListener('click',()=>{renderFavorites();$('#favorites-dialog').showModal();});
   const month=$('#month'),day=$('#day');
