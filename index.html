@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://astropulse.eu/">
+  <meta name="description" content="AstroPulse — астрология, себепознание и вдъхновение. Открий своята зодия и мисълта на деня.">
+  <meta name="theme-color" content="#071226">
+  <title>AstroPulse — Мисъл на деня и зодии</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AstroPulse">
+  <meta property="og:title" content="AstroPulse — Мисъл на деня и зодии">
+  <meta property="og:description" content="Ежедневно вдъхновение, символиката на зодиите и рождените дати.">
+  <meta property="og:url" content="https://astropulse.eu/">
+  <meta property="og:image" content="https://astropulse.eu/art/hero.webp">
+  <meta property="og:locale" content="bg_BG">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preload" href="/art/hero.webp" as="image">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#home">Към съдържанието</a>
+  <div class="sky">
+    <header class="header wrap">
+      <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">☾<i>✦</i></span><span class="brand-text">AstroPulse<span>.eu</span><small>Астрология · Себепознание · Вдъхновение</small></span></a>
+      <nav aria-label="Основна навигация">
+        <a class="current" href="#home">Начало</a><a href="#zodiac">Зодии</a><a href="#birthday">Родените на…</a><a href="#horoscope">Хороскопи</a><a href="#astrology">Астрология</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" id="favorites-open" aria-label="Запазени мисли" title="Запазени мисли">♡</button>
+        <button class="icon-button" id="theme" aria-label="Смени цветова тема" aria-pressed="false" title="Смени цветова тема">☾</button>
+      </div>
+    </header>
+    <main id="home" class="wrap">
+      <section class="hero" aria-labelledby="daily-title">
+        <div class="hero-copy">
+          <p id="greeting" class="greeting">Добро утро!</p>
+          <p class="subtitle">Твоят вътрешен пулс</p>
+          <h1 id="daily-title">Мисъл на деня</h1>
+          <figure class="quote"><blockquote id="thought">Всяко начало носи нова възможност.</blockquote><figcaption>— AstroPulse</figcaption></figure>
+          <div class="actions">
+            <button type="button" class="pill primary" id="save" aria-pressed="false"><span aria-hidden="true">♡</span> Запази мисълта</button>
+            <button type="button" class="share" id="share">Сподели</button>
+          </div>
+          <p id="share-status" class="status" role="status"></p>
+        </div>
+        <img class="wheel" src="/art/zodiac-wheel.webp" alt="" width="780" height="780" fetchpriority="high">
+      </section>
+      <section id="zodiac" class="zodiac" aria-labelledby="sign-title">
+        <h2 class="section-title" id="sign-title">Дванадесет знака</h2>
+        <p class="section-subtitle">Избери своята зодия</p>
+        <div class="signs">
+          <button type="button" data-sign="aries" aria-pressed="false"><span aria-hidden="true">♈︎</span>Овен</button>
+          <button type="button" data-sign="taurus" aria-pressed="false"><span aria-hidden="true">♉︎</span>Телец</button>
+          <button type="button" data-sign="gemini" aria-pressed="false"><span aria-hidden="true">♊︎</span>Близнаци</button>
+          <button type="button" data-sign="cancer" aria-pressed="false"><span aria-hidden="true">♋︎</span>Рак</button>
+          <button type="button" data-sign="leo" aria-pressed="false"><span aria-hidden="true">♌︎</span>Лъв</button>
+          <button type="button" data-sign="virgo" aria-pressed="false"><span aria-hidden="true">♍︎</span>Дева</button>
+          <button type="button" data-sign="libra" aria-pressed="false"><span aria-hidden="true">♎︎</span>Везни</button>
+          <button type="button" data-sign="scorpio" aria-pressed="false"><span aria-hidden="true">♏︎</span>Скорпион</button>
+          <button type="button" data-sign="sagittarius" aria-pressed="false"><span aria-hidden="true">♐︎</span>Стрелец</button>
+          <button type="button" data-sign="capricorn" aria-pressed="false"><span aria-hidden="true">♑︎</span>Козирог</button>
+          <button type="button" data-sign="aquarius" aria-pressed="false"><span aria-hidden="true">♒︎</span>Водолей</button>
+          <button type="button" data-sign="pisces" aria-pressed="false"><span aria-hidden="true">♓︎</span>Риби</button>
+        </div>
+        <p id="selection" class="selection" aria-live="polite">Изборът се запазва само на твоето устройство.</p>
+        <div class="sign-detail" id="sign-detail" hidden><strong id="sign-name"></strong><p id="sign-description"></p></div>
+      </section>
+      <div class="cards">
+        <section class="card" id="birthday">
+          <img src="/art/birthday.webp" alt="" width="660" height="440" loading="lazy">
+          <div class="card-content"><span class="card-icon" aria-hidden="true">▦</span><h2 id="birth-title">Родените на…</h2><p>Открий символиката на календарната дата и традиционния ѝ зодиакален знак.</p><button class="pill" data-dialog="date-dialog">Избери дата</button></div>
+        </section>
+        <section class="card" id="horoscope">
+          <img src="/art/horoscope.webp" alt="" width="660" height="440" loading="lazy">
+          <div class="card-content"><span class="card-icon" aria-hidden="true">☼</span><h2>Дневен хороскоп</h2><p>Дневните хороскопи са в подготовка. Междувременно разгледай символиката на своя знак.</p><a class="pill" href="#zodiac">Към зодиите</a></div>
+        </section>
+        <section class="card" id="astrology">
+          <img src="/art/astrology.webp" alt="" width="660" height="440" loading="lazy">
+          <div class="card-content"><span class="card-icon" aria-hidden="true">✧</span><h2>Астрология</h2><p>Символичен поглед към небето, личния размисъл и ежедневното вдъхновение.</p><button class="pill" data-dialog="method-dialog">Научи повече</button></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <footer class="wrap footer"><span>AstroPulse.eu</span><span>Астрологията не е научно доказана прогноза.</span><span><a href="/poveritelnost/">Поверителност</a> · Бета версия</span></footer>
+  <dialog id="date-dialog" aria-labelledby="date-title">
+    <button class="close" type="button" aria-label="Затвори">×</button><h2 id="date-title">Родените на…</h2>
+    <p>Избери календарна дата. Не запазваме рождени данни.</p>
+    <form id="birthday-form"><div class="fields"><label>Месец<select id="month" required></select></label><label>Ден<select id="day" required></select></label></div><button class="pill primary" type="submit">Виж знака</button></form>
+    <p id="birthday-result" role="status"></p><p class="muted">Точният знак на гранична дата зависи от годината и часа. Пълният рожденически каталог предстои.</p>
+  </dialog>
+  <dialog id="method-dialog" aria-labelledby="method-title">
+    <button class="close" type="button" aria-label="Затвори">×</button><h2 id="method-title">Нашият подход</h2>
+    <p>AstroPulse съчетава традиционна астрологична символика и оригинални вдъхновяващи мисли. Изчислените астрономически факти ще бъдат отделени от интерпретациите.</p><p>Астрологията е символична практика, не научно доказан метод за предсказване. Съдържанието не е здравен, финансов или житейски съвет.</p><p>Това е начална публична бета версия. Дневните хороскопи и пълният каталог се разработват.</p>
+  </dialog>
+  <dialog id="favorites-dialog" aria-labelledby="favorites-title">
+    <button class="close" type="button" aria-label="Затвори">×</button><h2 id="favorites-title">Запазени мисли</h2><div id="favorites-list"></div><p class="muted">Любимите мисли се пазят само в този браузър.</p>
+  </dialog>
+</body>
+</html>
