@@ -34,14 +34,20 @@ import { approvedThoughts } from './impulse-catalogue.js';
   let saved = get('favorites',[]);
   if(!Array.isArray(saved))saved=[];
   let active;
+  let renderedDate;
   let history=get('seen',[]);
   function refreshDaily() {
     const now=new Date(),date=dateKey(now);
     $('#greeting').textContent=now.getHours()<12?'Добро утро!':now.getHours()<18?'Добър ден!':'Добър вечер!';
     $('#birth-title').textContent='Родените на '+new Intl.DateTimeFormat('bg',{day:'numeric',month:'long'}).format(now);
-    if(active?.date===date)return;
+    if(renderedDate===date)return;
+    renderedDate=date;
     const result=selectDaily({pool:thoughts,seed,date,previous:active??get('daily',null),seen:history});
-    active=result.active;history=result.seen;set('seen',history);set('daily',{date,id:active.id});
+    active=result.active;history=result.seen;set('seen',history);set('daily',active?{date,id:active.id}:null);
+    $('#impulse-empty').hidden=Boolean(active);
+    $('#impulse-quote').hidden=!active;
+    $('#impulse-actions').hidden=!active;
+    if(!active){$('#thought').textContent='';$('#thought-credit').textContent='';return;}
     $('#thought').textContent=active.text;renderAttribution($('#thought-credit'),active);renderSave();track('impulse_view');
   }
   function renderAttribution(element,thought) {
@@ -53,11 +59,13 @@ import { approvedThoughts } from './impulse-catalogue.js';
     }
   }
   function renderSave(){
+    if(!active)return;
     const isSaved=saved.includes(active.id);$('#save').setAttribute('aria-pressed',String(isSaved));
     $('#save').textContent=(isSaved?'♥ Запазена мисъл':'♡ Запази мисълта');
   }
-  $('#save').addEventListener('click',()=>{saved=saved.includes(active.id)?saved.filter(id=>id!==active.id):[...saved,active.id];set('favorites',saved);renderSave();renderFavorites();track(saved.includes(active.id)?'impulse_save':'impulse_unsave');});
+  $('#save').addEventListener('click',()=>{if(!active)return;saved=saved.includes(active.id)?saved.filter(id=>id!==active.id):[...saved,active.id];set('favorites',saved);renderSave();renderFavorites();track(saved.includes(active.id)?'impulse_save':'impulse_unsave');});
   $('#share').addEventListener('click',async()=>{
+    if(!active)return;
     const text=shareText(active);
     try {
       if(navigator.share){await navigator.share({text});$('#share-status').textContent='';track('impulse_share');}
