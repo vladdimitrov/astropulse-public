@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="bg" data-natal-production="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://astropulse.eu/natalna-karta/">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#071226">
+<title>Натална карта — изчисли своя асцендент и планети | AstroPulse</title>
+<meta name="description" content="Изчисли безплатно наталната си карта по дата, час и място на раждане. Виж асцендент, Слънце, Луна, зодиакални домове, аспекти и лични дневни насоки.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Твоята натална карта | AstroPulse">
+<meta property="og:description" content="Открий символиката на небето в мига на твоето раждане.">
+<meta property="og:url" content="https://astropulse.eu/natalna-karta/">
+<meta property="og:image" content="https://astropulse.eu/art/zodiac-wheel.webp">
+<meta property="og:locale" content="bg_BG">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="stylesheet" href="/natalna-karta/assets/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Към съдържанието</a>
+<div class="page">
+<header class="ap-header">
+ <a class="brand" href="/" rel="noreferrer"><span class="brand-mark" aria-hidden="true">☾<i>✦</i></span><span>AstroPulse<small>.eu</small></span></a>
+ <nav aria-label="Основна навигация"><a href="/" rel="noreferrer">Начало</a><a href="/#zodiac" rel="noreferrer">Зодии</a><span aria-current="page">Натална карта</span></nav>
+ <button class="theme" id="theme" type="button" aria-label="Светла тема" aria-pressed="false">☾</button>
+</header>
+<main id="main">
+ <div class="intro">
+  <h1>Твоята натална карта</h1>
+  <p>Открий символиката на небето в мига на твоето раждане.</p>
+ </div>
+ <div class="workspace">
+  <section class="input-panel panel" aria-labelledby="birth-heading">
+   <h2 id="birth-heading">Твоите рождени данни</h2>
+   <form id="birth-form" autocomplete="off">
+    <label for="birth-date">Дата на раждане</label>
+    <input id="birth-date" type="date" min="1900-01-01" required>
+    <label for="birth-time">Местен час на раждане</label>
+    <input id="birth-time" type="time" required>
+    <label class="check" for="unknown-time"><input id="unknown-time" type="checkbox"> Не знам точния час</label>
+    <label for="birth-place">Място на раждане</label>
+    <select id="birth-place" required><option value="" selected disabled>Избери град</option><option value="manual">Друго място — въведи координати</option></select>
+    <p id="place-details" class="field-note">Изборът на град използва приблизителните координати на центъра му.</p>
+    <fieldset id="manual-place" hidden disabled>
+     <legend>Друго място</legend>
+     <div class="coord-grid">
+      <div><label for="latitude">Ширина (°)</label><input id="latitude" type="number" step="any" min="-90" max="90" placeholder="42.698" required></div>
+      <div><label for="longitude">Дължина (°)</label><input id="longitude" type="number" step="any" min="-180" max="180" placeholder="23.324" required></div>
+     </div>
+     <label for="time-zone">Часова зона (IANA)</label><input id="time-zone" type="text" list="time-zones" placeholder="Europe/Sofia" required spellcheck="false"><datalist id="time-zones"></datalist>
+     <p class="field-note">Използвай часовата зона на мястото, а не текущата ти зона.</p>
+    </fieldset>
+    <fieldset id="ambiguous" hidden disabled><legend>Кой от двата местни часа?</legend><div id="time-options"></div></fieldset>
+    <button class="gold-button" type="submit">Изчисли моята карта <span aria-hidden="true">✦</span></button>
+    <p class="error" id="form-error" role="alert" hidden></p>
+   </form>
+   <div class="privacy"><span aria-hidden="true">◇</span><p>Данните се обработват само в този браузър. Не се записват и не се изпращат.</p></div>
+  </section>
+  <section class="visual-panel panel" aria-label="Натална карта">
+   <div id="before" class="before">
+    <img alt="" class="ornament" src="/art/zodiac-wheel.webp" width="520" height="520">
+    <h2>Слънце · Луна · Асцендент</h2>
+    <p>Три символични гледни точки към твоето лично небесно пространство.</p>
+   </div>
+   <div id="result" hidden aria-live="polite">
+    <div class="result-header"><div><h2 tabindex="-1" id="result-title">Твоето небе</h2><p id="chart-meta"></p></div><button id="clear" class="outline" type="button">Изчисти</button></div>
+    <div id="chart-wrap" hidden></div>
+    <p id="chart-status" class="field-note"></p>
+    <div id="big-three" class="big-three"></div>
+   </div>
+  </section>
+ </div>
+ <section class="today panel" id="today" hidden aria-labelledby="today-title">
+  <div class="section-top"><div><h2 id="today-title">Какво означава днес за мен</h2><p id="today-date" class="field-note"></p></div><span class="sun-mark" aria-hidden="true">☉</span></div>
+  <p id="today-status"></p><div id="transit-cards" class="transit-cards"></div>
+  <p class="field-note">Символични насоки за размисъл, вдъхновени от изчислените аспекти към твоята карта.</p>
+ </section>
+ <section class="panel placements" id="placements" hidden aria-labelledby="positions-title">
+  <div class="section-top"><h2 id="positions-title">Позиции в твоята карта</h2></div>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Небесно тяло</th><th scope="col">Знак</th><th scope="col" id="degree-heading">Градуси в знака</th><th scope="col" id="house-heading">Дом</th></tr></thead><tbody id="positions-body"></tbody></table></div>
+  <details id="aspects" hidden><summary>Всички натални аспекти</summary><ul id="aspects-list"></ul></details>
+ </section>
+ <details class="method"><summary>Как се изчислява картата?</summary><p>Тропически зодиак, геоцентрични позиции (Astronomy Engine) и домова система Whole Sign — по един цял знак във всеки дом. Асцендентът използва местния хоризонт и точния час; за географски ширини от 66° нагоре в тази версия не се изчислява. При неизвестен час се показват възможни знаци според часови проби през рождената дата. Дневните транзити използват небесните позиции в 12:00 ч. в София.</p><p>Астрологията е символична традиция, а не научно доказана прогноза. Изчисленията описват позициите; насоките са покани за личен размисъл.</p><p>Градски координати: GeoNames (CC BY 4.0) и UK PCGN. <a href="/poveritelnost/">Поверителност</a>.</p></details>
+ <noscript><p>За локалното изчисление е необходим JavaScript.</p></noscript>
+</main>
+<footer><span>AstroPulse.eu</span><span>Астрология · Себепознание · Вдъхновение</span><a href="/poveritelnost/">Поверителност</a></footer>
+</div>
+<script type="module" src="/natalna-karta/assets/ui.js"></script>
+</body></html>
