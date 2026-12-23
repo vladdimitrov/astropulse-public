@@ -1,20 +1,47 @@
-// Initial offline catalogue: approximate WGS84 city-centre coordinates, not birth addresses.
-// GeoNames.org (CC BY 4.0) and UK PCGN Bulgaria Toponymic Factfile (2026).
-// Source URLs and coordinate selection are recorded in docs/NATAL_PREVIEW.md.
-const bg=[
- ['Благоевград',42.0167,23.1],['Бургас',42.507,27.469],
- ['Варна',43.219,27.910],['Велико Търново',43.08124,25.62904],
- ['Видин',43.99,22.8725],['Враца',43.21052,23.56312],
- ['Габрово',42.87472,25.33417],['Добрич',43.56667,27.83333],
- ['Кърджали',41.65,25.36667],['Кюстендил',42.28389,22.69111],
- ['Ловеч',43.13333,24.71667],['Монтана',43.4125,23.225],
- ['Пазарджик',42.2,24.33333],['Перник',42.597,23.033],
- ['Плевен',43.418,24.617],['Пловдив',42.154,24.750],
- ['Разград',43.53333,26.51667],['Русе',43.849,25.953],
- ['Силистра',44.11667,27.26667],['Сливен',42.686,26.326],
- ['Смолян',41.58528,24.69194],['София',42.698,23.324],
- ['Стара Загора',42.432,25.643],['Търговище',43.25917,26.58917],
- ['Хасково',41.94028,25.56944],['Шумен',43.271,26.923],
- ['Ямбол',42.48243,26.50006]
-];
-export const places=Object.freeze(bg.map(([name,latitude,longitude])=>Object.freeze({name,latitude,longitude,timeZone:'Europe/Sofia'})));
+import {bgRows} from './places-bg.js';
+import {worldRows} from './places-world.js';
+
+// Search is entirely local. No geocoding service or birth data is transmitted.
+const translit={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sht',ъ:'a',ь:'y',ю:'yu',я:'ya'};
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/(?<=\p{Script=Latin})\p{M}+/gu,'').normalize('NFC').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const latin=s=>[...s.toLowerCase()].map(c=>translit[c]??c).join('');
+const countryNames=new Intl.DisplayNames(['bg'],{type:'region'});
+const englishCountries=new Intl.DisplayNames(['en'],{type:'region'});
+const bgDuplicateKeys=new Map();
+for(const [,name,type,region,municipality] of bgRows){
+ const key=[name,type,region,municipality].join('|');
+ bgDuplicateKeys.set(key,(bgDuplicateKeys.get(key)??0)+1);
+}
+const bg=bgRows.map(([id,name,type,region,municipality,latitude,longitude])=>{
+ const key=[name,type,region,municipality].join('|');
+ const detail=type+' · '+region+(region===municipality?'':' / '+municipality)+(bgDuplicateKeys.get(key)>1?' · ЕКАТТЕ '+id:'');
+ return {id:'bg-'+id,name,type,country:'BG',countryName:'България',region,municipality,latitude,longitude,timeZone:'Europe/Sofia',detail,aliases:latin(name)+' '+latin(name).replaceAll('iya','ia')};
+});
+const world=worldRows.map(([country,name,local,latitude,longitude,timeZone,alias])=>({
+ id:country.toLowerCase()+'-'+normalize(local).replaceAll(' ','-'),name,type:'гр.',country,countryName:countryNames.of(country),latitude,longitude,timeZone,
+ detail:countryNames.of(country)+' · '+local,aliases:[local,alias].join(' ')
+}));
+export const places=Object.freeze([...bg,...world].map(p=>Object.freeze(p)));
+export const placeById=new Map(places.map(p=>[p.id,p]));
+export const placeLabel=p=>p.name+' · '+p.detail;
+const index=places.map(p=>{
+ const names=[p.name,p.aliases,latin(p.name),latin(p.name).replaceAll('iya','ia')].map(normalize);
+ const context=[p.name,p.aliases,p.detail,p.countryName,p.country,englishCountries.of(p.country),latin(p.detail),latin(p.countryName),p.id].map(normalize).join(' ');
+ return {p,names,context};
+});
+const favorites=['София','Пловдив','Варна','Бургас','Русе','Стара Загора','Плевен','Лондон','Берлин'];
+export const popularPlaces=Object.freeze(favorites.map(name=>places.find(p=>p.name===name&&p.type==='гр.')).filter(Boolean));
+const collator=new Intl.Collator('bg',{sensitivity:'base',numeric:true});
+export function searchPlaces(query,limit=12){
+ const q=normalize(query);
+ if(!q)return {items:popularPlaces.slice(0,limit),total:popularPlaces.length};
+ const tokens=q.split(' ');
+ const matches=[];
+ for(const {p,names,context} of index){
+  if(!tokens.every(t=>context.includes(t)))continue;
+  const score=names.some(n=>n===q)?0:names.some(n=>n.startsWith(q))?1:names.some(n=>n.includes(q))?2:3;
+  matches.push({p,score});
+ }
+ matches.sort((a,b)=>a.score-b.score||Number(b.p.type==='гр.')-Number(a.p.type==='гр.')||Number(b.p.country==='BG')-Number(a.p.country==='BG')||collator.compare(placeLabel(a.p),placeLabel(b.p)));
+ return {items:matches.slice(0,limit).map(m=>m.p),total:matches.length};
+}

@@ -1,7 +1,7 @@
 import {calculateNatal,personalTransits} from './natal.js';
 import {sofiaDate} from './day.js';
-import {places} from './places.js';
-import {signs,bodyInfo,aspectInfo,reflection,signReflection} from './reading.js';
+import {searchPlaces,placeLabel} from './places.js';
+import {signs,bodyInfo,aspectInfo,reflection,signReflection,readingSeed} from './reading.js';
 import {zodiacWheel} from './wheel.js';
 const $=id=>document.getElementById(id);
 const date=$('birth-date'),time=$('birth-time'),unknown=$('unknown-time'),place=$('birth-place'),manual=$('manual-place'),ambiguity=$('ambiguous');
@@ -11,18 +11,66 @@ const put=(id,t)=>{$(id).textContent=t};
 const fmtDate=d=>new Intl.DateTimeFormat('bg-BG',{dateStyle:'long',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
 const number=n=>new Intl.NumberFormat('bg-BG',{maximumFractionDigits:2}).format(n);
 function withinSign(lon){const minutes=Math.floor((lon%30)*60+1e-8);return Math.floor(minutes/60)+'° '+String(minutes%60).padStart(2,'0')+'′';}
-function options(p){
- const opt=document.createElement('option');opt.value=p.name;opt.textContent=p.name+' · България';return opt;
+let selectedPlace=null,manualMode=false,results=[],activeIndex=-1;
+const placeList=$('place-list'),placeCount=$('place-count'),manualToggle=$('manual-toggle');
+function closePlaces(){
+ placeList.hidden=true;placeCount.hidden=true;place.setAttribute('aria-expanded','false');
+ place.removeAttribute('aria-activedescendant');activeIndex=-1;results=[];placeList.replaceChildren();placeCount.textContent='';
 }
-for(const p of places)place.insertBefore(options(p),place.lastElementChild);
+function activatePlace(index){
+ activeIndex=index;
+ for(const [i,el] of [...placeList.children].entries())el.setAttribute('aria-selected',String(i===index));
+ if(index>=0){const el=placeList.children[index];place.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'});}
+ else place.removeAttribute('aria-activedescendant');
+}
+function openPlaces(){
+ if(manualMode)return;
+ const {items,total}=searchPlaces(place.value);
+ results=items;placeList.replaceChildren();activeIndex=-1;place.removeAttribute('aria-activedescendant');
+ for(const [i,p] of items.entries()){
+  const el=choose('li');el.id='place-option-'+i;el.setAttribute('role','option');el.setAttribute('aria-selected','false');
+  el.append(choose('span','place-name',p.name),choose('span','place-region',p.detail));
+  el.addEventListener('mousedown',e=>e.preventDefault());
+  el.addEventListener('click',()=>selectPlace(p));
+  placeList.append(el);
+ }
+ placeList.hidden=!items.length;place.setAttribute('aria-expanded',String(Boolean(items.length)));
+ placeCount.hidden=false;placeCount.textContent=total>items.length?'Показани са '+items.length+' от '+total+' места. Уточни името или района.':!total?'Въведи друго име или използвай ръчните координати.':place.value?'Намерени места: '+total:'Популярни градове';
+}
+function selectPlace(p){
+ selectedPlace=p;place.value=placeLabel(p);place.setCustomValidity('');closePlaces();
+ clearAmbiguity();clearError();clearResult();syncFields();
+}
+place.addEventListener('input',()=>{
+ selectedPlace=null;place.setCustomValidity('Избери населено място от резултатите.');openPlaces();
+});
+place.addEventListener('focus',()=>{if(!selectedPlace)openPlaces();});
+place.addEventListener('click',()=>{if(!selectedPlace&&placeList.hidden)openPlaces();});
+place.addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  e.preventDefault();if(placeList.hidden){openPlaces();if(placeList.hidden)return;}
+  const index=e.key==='ArrowDown'?(activeIndex+1)%results.length:(activeIndex<0?results.length-1:(activeIndex-1+results.length)%results.length);
+  activatePlace(index);
+ }else if(e.key==='Enter'&&!placeList.hidden){
+  e.preventDefault();if(activeIndex>=0)selectPlace(results[activeIndex]);
+ }else if(e.key==='Escape'){e.preventDefault();closePlaces();}
+});
+place.addEventListener('blur',closePlaces);
+manualToggle.addEventListener('click',()=>{
+ manualMode=!manualMode;selectedPlace=null;place.value='';closePlaces();
+ clearAmbiguity();clearError();clearResult();syncFields();
+ if(manualMode)$('latitude').focus();else place.focus();
+});
 const zones=Intl.supportedValuesOf?.('timeZone')??['Europe/Sofia','UTC'];
 for(const z of new Set(['Europe/Sofia','UTC',...zones])){const o=document.createElement('option');o.value=z;$('time-zones').append(o);}
 date.max=sofiaDate();
 function syncFields(){
  time.disabled=unknown.checked;time.required=!unknown.checked;
- const isManual=place.value==='manual';manual.hidden=!isManual;manual.disabled=!isManual;
- const p=places.find(x=>x.name===place.value);
- put('place-details',p?p.timeZone+' · '+number(p.latitude)+'° / '+number(p.longitude)+'° · приблизителен градски център':isManual?'Въведи координатите и часовата зона на мястото.':'Изборът на град използва приблизителните координати на центъра му.');
+ const isManual=manualMode;manual.hidden=!isManual;manual.disabled=!isManual;place.disabled=isManual;place.required=!isManual;
+ manualToggle.setAttribute('aria-pressed',String(isManual));manualToggle.textContent=isManual?'Обратно към търсенето на място':'Въведи координати ръчно';
+ place.setCustomValidity(!isManual&&!selectedPlace?'Избери населено място от резултатите.':'');
+ const p=selectedPlace;
+ put('place-details',p?p.timeZone+' · '+number(p.latitude)+'° / '+number(p.longitude)+'° · приблизителни координати':isManual?'Въведи координатите и часовата зона на мястото.':'Търси град или село по име и област. Координатите са приблизителни.');
 }
 function clearAmbiguity(){ambiguity.hidden=true;ambiguity.disabled=true;$('time-options').replaceChildren();}
 function clearError(){$('form-error').hidden=true;put('form-error','');}
@@ -38,7 +86,7 @@ function invalidate(e){
 }
 form.addEventListener('input',invalidate);
 form.addEventListener('change',invalidate);
-$('clear').addEventListener('click',()=>{form.reset();clearAmbiguity();clearError();clearResult();syncFields();date.focus();});
+$('clear').addEventListener('click',()=>{form.reset();selectedPlace=null;manualMode=false;closePlaces();clearAmbiguity();clearError();clearResult();syncFields();date.focus();});
 // Production shares the site's existing theme preference, never birth information.
 // The standalone review does not read or write browser storage.
 const production=document.documentElement.dataset.natalProduction==='true';
@@ -61,10 +109,10 @@ function showTimeOptions(candidates){
  ambiguity.hidden=false;ambiguity.disabled=false;container.querySelector('input').focus();
 }
 function readInput(){
- const p=places.find(x=>x.name===place.value);
+ const p=selectedPlace;
  let coords;
  if(p)coords={latitude:p.latitude,longitude:p.longitude,timeZone:p.timeZone};
- else if(place.value==='manual')coords={latitude:$('latitude').valueAsNumber,longitude:$('longitude').valueAsNumber,timeZone:$('time-zone').value.trim()};
+ else if(manualMode)coords={latitude:$('latitude').valueAsNumber,longitude:$('longitude').valueAsNumber,timeZone:$('time-zone').value.trim()};
  else throw new Error('Избери място на раждане.');
  return {date:date.value,time:unknown.checked?null:time.value,...coords,disambiguation:ambiguity.hidden?'reject':(ambiguity.querySelector('input:checked')?.value??'reject')};
 }
@@ -110,7 +158,7 @@ function renderToday(chart){
  if(data.status==='birth-time-required'){put('today-status','Личните дневни транзити се изчисляват с точен час на раждане.');return;}
  if(!data.highlights.length){put('today-status','Днешният небесен преглед е готов. Посвети малко време на любимата си тема от наталната карта.');return;}
  for(const f of data.highlights){
-  const r=reflection(f),card=choose('article','transit');
+  const r=reflection(f,d,readingSeed(chart)),card=choose('article','transit');
   const glyph=choose('span','glyph',bodyInfo[f.transiting][1]);glyph.setAttribute('aria-hidden','true');
   card.append(glyph,choose('h3','',r.title),choose('p','theme-line',r.theme),choose('p','prompt',r.prompt),
    choose('p','factor',bodyInfo[f.transiting][0]+' транзит · '+aspectInfo[f.type][0]+' · натална позиция: '+bodyInfo[f.natal][0]+' · '+number(f.orb)+'° орбис'));
@@ -120,7 +168,7 @@ function renderToday(chart){
 function render(chart,input){
  const chartWrap=$('chart-wrap');chartWrap.replaceChildren();$('before').hidden=true;$('result').hidden=false;
  const timed=chart.precision==='timed';
- put('chart-meta',fmtDate(input.date)+(timed?' · '+input.time:' · Часът е неизвестен')+' · '+(place.value==='manual'?input.timeZone:place.value));
+ put('chart-meta',fmtDate(input.date)+(timed?' · '+input.time:' · Часът е неизвестен')+' · '+(manualMode?input.timeZone:placeLabel(selectedPlace)));
  if(timed){chartWrap.append(zodiacWheel(chart));chartWrap.hidden=false;}else chartWrap.hidden=true;
  const status=timed?(chart.houses?'Тропически зодиак · Whole Sign домове · изчислени позиции за въведения час.':'Изчислени позиции за въведения час. Домовете и асцендентът са достъпни при поддържана географска ширина.'):'Показани са възможни знаци според часови проби през рождената дата. За асцендент, домове и точни градуси е необходим час.';
  put('chart-status',status);
@@ -137,7 +185,7 @@ form.addEventListener('submit',e=>{
   if(err.code==='ambiguous'){showTimeOptions(err.candidates);error('Часът се е повторил при смяна на часовото време. Избери първия или втория вариант.');}
   else if(err.code==='nonexistent'){error('Този местен час не е съществувал при смяната на часовото време. Провери часа или избери „Не знам точния час“.');}
   else if(err.code==='nonexistent-date'){error('Тази дата е пропусната в избраната часова зона. Провери датата и зоната.');}
-  else if(place.value==='manual'&&(!Number.isFinite($('latitude').valueAsNumber)||!Number.isFinite($('longitude').valueAsNumber))){error('Въведи валидни координати.');}
+  else if(manualMode&&(!Number.isFinite($('latitude').valueAsNumber)||!Number.isFinite($('longitude').valueAsNumber))){error('Въведи валидни координати.');}
   else {error('Провери календарната дата, координатите и часовата зона.');}
  }
 });
