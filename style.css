@@ -40,3 +40,16 @@ html[data-theme=light] .profile-sky:before{background:linear-gradient(to bottom,
 .sky-credit a{color:var(--gold-strong);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:720px){.sky-widgets{grid-template-columns:1fr;max-width:540px;gap:18px}.sky-widget iframe{height:305px}.sky-today{padding-bottom:30px}}
 @media(max-width:360px){.sky-widget iframe{height:250px}}
+
+/* Pilot: follow the existing premium zodiac profile palette. */
+.daily-horoscope[hidden]{display:none}
+.daily-horoscope{border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,36px);margin:0 0 34px;background:var(--panel);overflow:hidden}
+.daily-horoscope-heading time{font-size:.85rem;letter-spacing:.04em;color:var(--muted)}
+.daily-horoscope-heading h2{margin:.35em 0;color:var(--gold);font-size:clamp(26px,4vw,36px)}
+.daily-general{font-size:1.08rem;line-height:1.7;max-width:80ch}
+.daily-horoscope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:24px 0}
+.daily-horoscope-grid section{border-top:1px solid var(--line);padding-top:12px}
+.daily-horoscope-grid h3{margin:0 0 8px;color:var(--gold);font-size:1.12rem}
+.daily-horoscope-grid p{margin:0;line-height:1.65}
+.daily-guidance{border-left:2px solid var(--gold);padding-left:16px;line-height:1.6}
+@media(max-width:700px){.daily-horoscope-grid{grid-template-columns:1fr;gap:14px}.daily-horoscope{margin-bottom:24px}}
