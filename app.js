@@ -85,7 +85,7 @@ import { approvedThoughts } from './impulse-catalogue.js';
   const lastSign=get('sign',null);
   if(lastSign)selectSign(lastSign);
   const theme=$('#theme');
-  function setTheme(mode){document.documentElement.dataset.theme=mode;theme.setAttribute('aria-pressed',String(mode==='light'));theme.textContent=mode==='light'?'☀':'☾';set('theme',mode);}
+  function setTheme(mode){document.documentElement.dataset.theme=mode;theme.setAttribute('aria-pressed',String(mode==='light'));theme.textContent=mode==='light'?'☀':'☾';set('theme',mode);for(const frame of document.querySelectorAll('.sky-widget iframe')){const url=new URL(frame.src);if(url.searchParams.get('theme')!==mode){url.searchParams.set('theme',mode);frame.src=url.href;}}}
   setTheme(get('theme','dark')==='light'?'light':'dark');
   theme.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light'));
   document.querySelectorAll('[data-dialog]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.dialog).showModal()));
