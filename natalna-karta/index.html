@@ -42,8 +42,13 @@
     <input id="birth-time" type="time" required>
     <label class="check" for="unknown-time"><input id="unknown-time" type="checkbox"> Не знам точния час</label>
     <label for="birth-place">Място на раждане</label>
-    <select id="birth-place" required><option value="" selected disabled>Избери град</option><option value="manual">Друго място — въведи координати</option></select>
-    <p id="place-details" class="field-note">Изборът на град използва приблизителните координати на центъра му.</p>
+    <div class="place-search" id="place-search">
+     <input id="birth-place" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-list" aria-describedby="place-details" placeholder="Напр. София, Банско, London" autocomplete="off" spellcheck="false" required>
+     <ul id="place-list" class="place-list" role="listbox" aria-label="Населени места" hidden></ul>
+     <p id="place-count" class="field-note search-count" role="status" hidden></p>
+    </div>
+    <button id="manual-toggle" class="manual-toggle" type="button" aria-pressed="false">Въведи координати ръчно</button>
+    <p id="place-details" class="field-note">Търси град или село по име и област. Координатите са приблизителни.</p>
     <fieldset id="manual-place" hidden disabled>
      <legend>Друго място</legend>
      <div class="coord-grid">
@@ -83,7 +88,7 @@
   <div class="table-wrap"><table><thead><tr><th scope="col">Небесно тяло</th><th scope="col">Знак</th><th scope="col" id="degree-heading">Градуси в знака</th><th scope="col" id="house-heading">Дом</th></tr></thead><tbody id="positions-body"></tbody></table></div>
   <details id="aspects" hidden><summary>Всички натални аспекти</summary><ul id="aspects-list"></ul></details>
  </section>
- <details class="method"><summary>Как се изчислява картата?</summary><p>Тропически зодиак, геоцентрични позиции (Astronomy Engine) и домова система Whole Sign — по един цял знак във всеки дом. Асцендентът използва местния хоризонт и точния час; за географски ширини от 66° нагоре в тази версия не се изчислява. При неизвестен час се показват възможни знаци според часови проби през рождената дата. Дневните транзити използват небесните позиции в 12:00 ч. в София.</p><p>Астрологията е символична традиция, а не научно доказана прогноза. Изчисленията описват позициите; насоките са покани за личен размисъл.</p><p>Градски координати: GeoNames (CC BY 4.0) и UK PCGN. <a href="/poveritelnost/">Поверителност</a>.</p></details>
+ <details class="method"><summary>Как се изчислява картата?</summary><p>Тропически зодиак, геоцентрични позиции (Astronomy Engine) и домова система Whole Sign — по един цял знак във всеки дом. Асцендентът използва местния хоризонт и точния час; за географски ширини от 66° нагоре в тази версия не се изчислява. При неизвестен час се показват възможни знаци според часови проби през рождената дата. Дневните транзити използват небесните позиции в 12:00 ч. в София.</p><p>Астрологията е символична традиция, а не научно доказана прогноза. Изчисленията описват позициите; насоките са покани за личен размисъл.</p><p>Източници за местата: <a href="https://github.com/Kostadin/Places-in-Bulgaria" rel="noreferrer">Places-in-Bulgaria (Linker Games, MIT)</a>, НСИ/ЕКАТТЕ, <a href="https://www.openstreetmap.org/copyright" rel="noreferrer">© OpenStreetMap contributors (ODbL)</a> и <a href="https://github.com/joelacus/world-cities" rel="noreferrer">World Cities / GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">CC BY 4.0</a>). <a href="/poveritelnost/">Поверителност</a>.</p></details>
  <noscript><p>За локалното изчисление е необходим JavaScript.</p></noscript>
 </main>
 <footer><span>AstroPulse.eu</span><span>Астрология · Себепознание · Вдъхновение</span><a href="/poveritelnost/">Поверителност</a></footer>
