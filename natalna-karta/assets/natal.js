@@ -1,6 +1,6 @@
 // Calculation only. No account, storage, network calls or predictive interpretations.
 import {AstroTime,Observer,Vector,RotateVector,Rotation_ECT_EQD,Rotation_EQD_HOR,HorizonFromVector} from "./astronomy.js";
-import {BODIES,EPHEMERIS_VERSION,SIGNS,longitude,majorAspects,normalize,separation,zodiacSign,computeAstroDay,parseDate} from './day.js';
+import {ASPECTS,BODIES,EPHEMERIS_VERSION,SIGNS,longitude,majorAspects,normalize,separation,zodiacSign,computeAstroDay,parseDate,addDays} from './day.js';
 import {BIRTH_TIME_VERSION,resolveBirthTime,localBirthDay} from './birth-time.js';
 export const NATAL_VERSION='natal-v1';
 export const TRANSIT_VERSION='personal-transits-v1';
@@ -99,4 +99,57 @@ export function personalTransits(natal,date){
   const highlights=[],used=new Set();
   for(const f of factors){if(used.has(f.transiting))continue;highlights.push(f);used.add(f.transiting);if(highlights.length===3)break;}
   return {version:TRANSIT_VERSION,date,status:'calculated',sampleUtc:snapshot.sampleUtc,factors,highlights};
+}
+
+// Seven consecutive Sofia calendar days, using exactly the daily transit calculation.
+export function personalTransitWeek(natal,startDate){
+  parseDate(startDate);
+  const days=[];
+  for(let offset=0;offset<7;offset++){
+    const date=addDays(startDate,offset);
+    days.push(personalTransits(natal,date));
+    if(date==='2100-12-31')break;
+  }
+  return days;
+}
+
+// Compare membership in the same orbs at adjacent noon samples, not exact event times.
+// Keep geometry independent from any editorial interpretation.
+export function compareTransitDays(previous,current){
+  if(previous?.version!==TRANSIT_VERSION||current?.version!==TRANSIT_VERSION||
+    addDays(previous.date,1)!==current.date)throw new RangeError('Expected consecutive transit dates.');
+  if(previous.status!=='calculated'||current.status!=='calculated')
+    return {status:'birth-time-required',entered:[],continuing:[],left:[]};
+  const old=new Set(previous.factors.map(f=>f.id)),now=new Set(current.factors.map(f=>f.id));
+  return {status:'calculated',entered:current.factors.filter(f=>!old.has(f.id)),
+    continuing:current.factors.filter(f=>old.has(f.id)),left:previous.factors.filter(f=>!now.has(f.id))};
+}
+
+// Synastry is the angular comparison of two exact natal charts; no score or prediction.
+export const SYNASTRY_VERSION='synastry-v1';
+function synastryPoints(chart){
+  if(chart?.version!==NATAL_VERSION||chart.precision!=='timed'||!Array.isArray(chart.positions)||
+    chart.positions.length!==BODIES.length||new Set(chart.positions.map(p=>p.body)).size!==BODIES.length||
+    chart.positions.some(p=>!BODIES.includes(p.body)||!Number.isFinite(p.longitude)||p.longitude<0||p.longitude>=360||p.sign!==zodiacSign(p.longitude)))
+    throw new RangeError('Two timed natal charts are required.');
+  const points=chart.positions.map(({body,longitude,sign})=>({body,longitude,sign}));
+  if(chart.ascendant?.status==='calculated'){
+    const {longitude,sign}=chart.ascendant;
+    if(!Number.isFinite(longitude)||longitude<0||longitude>=360||sign!==zodiacSign(longitude))throw new RangeError('Invalid ascendant.');
+    points.push({body:'Ascendant',longitude,sign});
+  }
+  return points;
+}
+export function compareNatalCharts(a,b){
+  const first=synastryPoints(a),second=synastryPoints(b),aspects=[];
+  for(const p of first)for(const q of second){
+    const difference=Math.abs(p.longitude-q.longitude),distance=Math.min(difference,360-difference);
+    for(const {type,angle,orb:maxOrb} of ASPECTS){
+      const orb=Math.abs(distance-angle);
+      if(orb<=maxOrb)aspects.push({a:p.body,b:q.body,type,angle,separation:distance,orb,maxOrb});
+    }
+  }
+  aspects.sort((x,y)=>x.orb/x.maxOrb-y.orb/y.maxOrb||x.a.localeCompare(y.a,'en')||x.b.localeCompare(y.b,'en')||x.type.localeCompare(y.type,'en'));
+  const overlay=(points,chart)=>points.map(p=>({...p,otherHouse:chart.ascendant?.status==='calculated'?wholeSignHouses(chart.ascendant).find(h=>h.sign===p.sign).house:null}));
+  return {version:SYNASTRY_VERSION,aspects,aInB:overlay(first,b),bInA:overlay(second,a)};
 }

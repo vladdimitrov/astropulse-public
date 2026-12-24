@@ -1,0 +1,10 @@
+.syn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.syn-person{margin:0;padding:clamp(16px,3vw,26px)}.syn-person legend{font:24px/1.3 var(--serif);padding:4px 10px}
+.syn-person select{max-width:100%;text-overflow:ellipsis}.syn-person .check{margin-bottom:8px}.syn-actions{display:flex;gap:12px;align-items:center;margin-top:18px}.syn-actions .gold-button{margin:0;flex:1}
+#syn-form>.field-note a{text-decoration:underline;color:var(--gold-strong)}
+.syn-result,.syn-guide{margin:24px 0;padding:clamp(16px,3vw,32px)}.syn-result section{margin-top:24px}
+.syn-chart,.syn-overlay-table{min-width:0;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:12px}
+.syn-chart h3,.syn-overlay-table h3{margin:0;text-align:center;color:var(--gold-strong);font:20px/1.2 var(--serif)}
+.syn-result h2:focus{outline:none}.syn-result table td,.syn-result table th{overflow-wrap:anywhere}
+#syn-filter{max-width:330px}.syn-guide p{max-width:86ch}.syn-chart .chart-svg{max-width:420px}
+@media(max-width:720px){.syn-grid{grid-template-columns:1fr;gap:10px}.syn-actions{flex-wrap:wrap}.syn-actions .gold-button{min-width:180px}.syn-result .table-wrap{overflow:auto}.syn-result th,.syn-result td{padding:8px 4px;font-size:12px}}

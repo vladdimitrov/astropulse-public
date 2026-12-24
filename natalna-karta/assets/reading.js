@@ -100,3 +100,23 @@ export function signReflection(role,sign){
  const i=Object.keys(signs).indexOf(sign);
  return {title:titles[role],symbol:s[1],sign:s[0],theme:s[2],prompt:role==='Moon'?moonPrompts[i]:role==='Ascendant'?ascPrompts[i]:s[3]};
 }
+
+export const phaseNames=Object.freeze({
+ 'new-sector':'Новолуние','waxing-crescent':'Нарастващ сърп','first-quarter-sector':'Първа четвърт',
+ 'waxing-gibbous':'Нарастваща Луна','full-sector':'Пълнолуние',
+ 'waning-gibbous':'Намаляваща Луна','last-quarter-sector':'Последна четвърт','waning-crescent':'Намаляващ сърп'
+});
+
+const synastryInvitations=Object.freeze({
+ conjunction:'Обсъдете как да давате пространство и на двете гледни точки, дори когато са близки.',
+ sextile:'Потърсете малка обща дейност, в която всяка гледна точка допринася по свой начин.',
+ square:'Изберете тема, по която можете да се изслушате, без непременно да постигате съгласие.',
+ trine:'Назовете едно споделено качество, което цените, и начин да го развивате съзнателно.',
+ opposition:'Разгледайте две различни предпочитания и потърсете баланс, който уважава и двете.'
+});
+export function synastryReflection(aspect){
+ const a=bodyInfo[aspect.a],b=bodyInfo[aspect.b],prompt=synastryInvitations[aspect.type];
+ if(!a||!b||!prompt)throw new RangeError('Unknown synastry factor.');
+ return {title:a[0]+' '+aspectInfo[aspect.type][0].toLowerCase()+' '+b[0],
+  theme:'Човек А: '+a[2]+' · Човек Б: '+b[2],prompt};
+}

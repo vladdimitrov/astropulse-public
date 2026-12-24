@@ -30,7 +30,7 @@
 <main id="main">
  <div class="intro">
   <h1>Твоята натална карта</h1>
-  <p>Открий символиката на небето в мига на твоето раждане.</p>
+  <p>Открий символиката на небето в мига на твоето раждане. <a href="/sinastriya/">Сравни две карти със синастрия.</a></p>
  </div>
  <div class="workspace">
   <section class="input-panel panel" aria-labelledby="birth-heading">
@@ -79,8 +79,31 @@
   </section>
  </div>
  <section class="today panel" id="today" hidden aria-labelledby="today-title">
-  <div class="section-top"><div><h2 id="today-title">Какво означава днес за мен</h2><p id="today-date" class="field-note"></p></div><span class="sun-mark" aria-hidden="true">☉</span></div>
-  <p id="today-status"></p><div id="transit-cards" class="transit-cards"></div>
+  <div class="section-top"><div><h2 id="today-title">AstroPulse Personal</h2><p id="today-date" class="field-note"></p></div><span class="sun-mark" aria-hidden="true">☉</span></div>
+  <div id="transit-week" hidden>
+   <p class="field-note">Избери ден от днес до шест дни напред. Позиции към 12:00 ч. в София.</p>
+   <div id="transit-days" class="transit-days" role="group" aria-label="Избери ден за личните транзити"></div>
+  </div>
+  <p id="selected-transit-date" class="field-note" aria-live="polite"></p>
+  <div class="personal-overview" id="personal-overview" hidden>
+   <section class="personal-sky" aria-labelledby="personal-sky-title">
+    <h3 id="personal-sky-title">Небето в избрания ден</h3>
+    <div class="personal-sky-grid">
+     <div><span class="sky-label">Слънце в знак</span><strong id="personal-sun"></strong></div>
+     <div><span class="sky-label">Луна в знак</span><strong id="personal-moon"></strong></div>
+     <div><span class="sky-label">Лунна фаза</span><strong id="personal-phase"></strong></div>
+    </div>
+    <p class="field-note">Позиции към 12:00 ч. в София; фазата е в най-близкия от осемте лунни сектора.</p>
+   </section>
+   <section class="personal-changes" id="personal-changes" hidden aria-labelledby="personal-changes-title">
+    <h3 id="personal-changes-title">Спрямо предходния ден</h3>
+    <div class="personal-counts" id="personal-counts"></div>
+    <p class="field-note" id="personal-compare-note"></p>
+    <details id="personal-delta-details"><summary>Виж аспектите по групи</summary><div id="personal-delta-list"></div></details>
+   </section>
+  </div>
+  <h3 class="personal-highlight-title" id="personal-highlight-title" hidden>Твоите водещи аспекти</h3>
+  <div aria-live="polite"><p id="today-status"></p><div id="transit-cards" class="transit-cards"></div></div>
   <p class="field-note">Символични насоки за размисъл, вдъхновени от изчислените аспекти към твоята карта.</p>
  </section>
  <section class="panel placements" id="placements" hidden aria-labelledby="positions-title">

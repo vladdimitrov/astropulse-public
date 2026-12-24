@@ -1,7 +1,7 @@
-import {calculateNatal,personalTransits} from './natal.js';
-import {sofiaDate} from './day.js';
+import {calculateNatal,personalTransits,personalTransitWeek,compareTransitDays} from './natal.js';
+import {sofiaDate,addDays,computeAstroDay} from './day.js';
 import {searchPlaces,placeLabel} from './places.js';
-import {signs,bodyInfo,aspectInfo,reflection,signReflection,readingSeed} from './reading.js';
+import {signs,bodyInfo,aspectInfo,reflection,signReflection,readingSeed,phaseNames} from './reading.js';
 import {zodiacWheel} from './wheel.js';
 const $=id=>document.getElementById(id);
 const date=$('birth-date'),time=$('birth-time'),unknown=$('unknown-time'),place=$('birth-place'),manual=$('manual-place'),ambiguity=$('ambiguous');
@@ -76,9 +76,9 @@ function clearAmbiguity(){ambiguity.hidden=true;ambiguity.disabled=true;$('time-
 function clearError(){$('form-error').hidden=true;put('form-error','');}
 function clearResult(){
  $('before').hidden=false;$('result').hidden=true;$('today').hidden=true;$('placements').hidden=true;
- for(const id of ['chart-wrap','big-three','transit-cards','positions-body','aspects-list'])$(id).replaceChildren();
- $('chart-wrap').hidden=true;$('aspects').hidden=true;$('aspects').open=false;
- for(const id of ['chart-meta','chart-status','today-date','today-status'])put(id,'');
+ for(const id of ['chart-wrap','big-three','transit-cards','transit-days','personal-counts','personal-delta-list','positions-body','aspects-list'])$(id).replaceChildren();
+ $('chart-wrap').hidden=true;$('transit-week').hidden=true;$('personal-overview').hidden=true;$('personal-changes').hidden=true;$('personal-highlight-title').hidden=true;$('personal-delta-details').open=false;$('aspects').hidden=true;$('aspects').open=false;
+ for(const id of ['chart-meta','chart-status','today-date','selected-transit-date','today-status','personal-sun','personal-moon','personal-phase','personal-compare-note'])put(id,'');
 }
 function invalidate(e){
  if(!ambiguity.contains(e.target))clearAmbiguity();
@@ -150,13 +150,45 @@ function renderPositions(chart){
  }else $('aspects').hidden=true;
  $('placements').hidden=false;
 }
-function renderToday(chart){
- const d=sofiaDate(),data=personalTransits(chart,d);$('today').hidden=false;
- put('today-date',fmtDate(d)+' · дневни транзити');
+function factorLabel(f){
+ return bodyInfo[f.transiting][0]+' · '+aspectInfo[f.type][0]+' · натална позиция: '+bodyInfo[f.natal][0]+' · '+number(f.orb)+'° орбис';
+}
+function renderPersonalOverview(data,previous){
+ const sky=computeAstroDay(data.date);
+ for(const [id,body] of [['personal-sun','Sun'],['personal-moon','Moon']]){
+  const sign=signs[sky.positions.find(p=>p.body===body).sign];
+  put(id,sign[1]+' '+sign[0]);
+ }
+ put('personal-phase',phaseNames[sky.moon.sector]);
+ $('personal-overview').hidden=false;
+ const counts=$('personal-counts'),list=$('personal-delta-list');
+ counts.replaceChildren();list.replaceChildren();$('personal-delta-details').open=false;
+ $('personal-highlight-title').hidden=data.status!=='calculated';
+ if(!previous||data.status!=='calculated'){
+  $('personal-changes').hidden=true;put('personal-compare-note','');return;
+ }
+ const diff=compareTransitDays(previous,data);
+ if(diff.status!=='calculated'){$('personal-changes').hidden=true;return;}
+ const groups=[['entered','Нови в орбис'],['continuing','Остават в орбис'],['left','Извън орбис']];
+ for(const [key,label] of groups){
+  const count=choose('div','personal-count');count.append(choose('strong','',String(diff[key].length)),choose('span','',label));counts.append(count);
+  const group=choose('section','personal-delta-group');
+  group.append(choose('h4','',label));
+  if(!diff[key].length)group.append(choose('p','field-note','Няма аспекти в тази група.'));
+  else{const ul=choose('ul');for(const f of diff[key])ul.append(choose('li','',factorLabel(f)));group.append(ul);}
+  list.append(group);
+ }
+ put('personal-compare-note','Сравнение на '+fmtDate(previous.date)+' и '+fmtDate(data.date)+' в 12:00 ч. Това не е точен начален или краен час на аспект.');
+ $('personal-changes').hidden=false;
+}
+function renderTransitDay(chart,data,previous=null){
+ const d=data.date;
+ put('selected-transit-date',fmtDate(d)+' · дневни транзити');
+ renderPersonalOverview(data,previous);
  const cards=$('transit-cards');cards.replaceChildren();
  put('today-status','');
  if(data.status==='birth-time-required'){put('today-status','Личните дневни транзити се изчисляват с точен час на раждане.');return;}
- if(!data.highlights.length){put('today-status','Днешният небесен преглед е готов. Посвети малко време на любимата си тема от наталната карта.');return;}
+ if(!data.highlights.length){put('today-status','За този ден няма аспекти в избраните орбиси. Посвети малко време на любимата си тема от наталната карта.');return;}
  for(const f of data.highlights){
   const r=reflection(f,d,readingSeed(chart)),card=choose('article','transit');
   const glyph=choose('span','glyph',bodyInfo[f.transiting][1]);glyph.setAttribute('aria-hidden','true');
@@ -164,6 +196,33 @@ function renderToday(chart){
    choose('p','factor',bodyInfo[f.transiting][0]+' транзит · '+aspectInfo[f.type][0]+' · натална позиция: '+bodyInfo[f.natal][0]+' · '+number(f.orb)+'° орбис'));
   cards.append(card);
  }
+}
+function renderToday(chart){
+ const start=sofiaDate();
+ $('today').hidden=false;
+ const week=$('transit-week'),days=$('transit-days');
+ days.replaceChildren();
+ if(chart.precision!=='timed'){
+  week.hidden=true;put('today-date','');
+  renderTransitDay(chart,personalTransits(chart,start));return;
+ }
+ const data=personalTransitWeek(chart,start),last=data.at(-1).date;
+ const yesterday=start==='1900-01-01'?null:personalTransits(chart,addDays(start,-1));
+ put('today-date',fmtDate(start)+' – '+fmtDate(last));
+ const dateFormat=new Intl.DateTimeFormat('bg-BG',{day:'numeric',month:'short',timeZone:'UTC'});
+ const weekday=new Intl.DateTimeFormat('bg-BG',{weekday:'short',timeZone:'UTC'});
+ function select(index){
+  for(const [i,button] of [...days.children].entries())button.setAttribute('aria-pressed',String(i===index));
+  renderTransitDay(chart,data[index],index===0?yesterday:data[index-1]);
+ }
+ for(const [i,day] of data.entries()){
+  const button=choose('button','transit-day');button.type='button';button.dataset.date=day.date;
+  const utc=new Date(day.date+'T12:00:00Z');
+  button.append(choose('span','transit-weekday',i===0?'Днес':weekday.format(utc)),choose('span','transit-day-number',dateFormat.format(utc)));
+  button.setAttribute('aria-label',(i===0?'Днес, ':'')+fmtDate(day.date));
+  button.addEventListener('click',()=>select(i));days.append(button);
+ }
+ week.hidden=false;select(0);
 }
 function render(chart,input){
  const chartWrap=$('chart-wrap');chartWrap.replaceChildren();$('before').hidden=true;$('result').hidden=false;
