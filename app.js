@@ -74,16 +74,27 @@ import { approvedThoughts } from './impulse-catalogue.js';
     }catch(error){if(error?.name!=='AbortError')$('#share-status').textContent='Копирай текста: '+text;}
   });
   const signButtons=[...document.querySelectorAll('[data-sign]')];
+  const horoscopeLink=$('#horoscope-link');
+  const profileLink=(key)=>signButtons.find(b=>b.dataset.sign===key)?.closest('.sign-tile')?.querySelector('.sign-profile');
+  function updateHoroscopeLink(){
+    const selected=signButtons.find(b=>b.getAttribute('aria-pressed')==='true');
+    const profile=selected&&profileLink(selected.dataset.sign);
+    const available=horoscopeLink.dataset.available==='true';
+    horoscopeLink.href=profile?profile.getAttribute('href')+(available?'#daily-horoscope':''):'#zodiac';
+    horoscopeLink.textContent=profile?(available?'Хороскоп: ':'Профил: ')+signs[selected.dataset.sign][0]:'Избери зодия';
+  }
+  horoscopeLink.addEventListener('astropulse:horoscope-update',updateHoroscopeLink);
   function selectSign(key){
     if(!Object.hasOwn(signs,key))return;
     signButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sign===key)));
     $('#selection').textContent='Твоята зодия: '+signs[key][0]+' · Запазена само на това устройство.';
     $('#sign-detail').hidden=false;
-    $('#sign-name').textContent=signs[key][0];$('#sign-description').textContent=signs[key][1];
+    $('#sign-name').textContent=signs[key][0];$('#sign-description').textContent=signs[key][1];updateHoroscopeLink();
   }
   signButtons.forEach(b=>b.addEventListener('click',()=>{set('sign',b.dataset.sign);selectSign(b.dataset.sign);track('sign_select');}));
   const lastSign=get('sign',null);
   if(lastSign)selectSign(lastSign);
+  updateHoroscopeLink();
   const theme=$('#theme');
   function setTheme(mode){document.documentElement.dataset.theme=mode;theme.setAttribute('aria-pressed',String(mode==='light'));theme.textContent=mode==='light'?'☀':'☾';set('theme',mode);for(const frame of document.querySelectorAll('.sky-widget iframe')){const url=new URL(frame.src);if(url.searchParams.get('theme')!==mode){url.searchParams.set('theme',mode);frame.src=url.href;}}}
   setTheme(get('theme','dark')==='light'?'light':'dark');
@@ -111,13 +122,20 @@ import { approvedThoughts } from './impulse-catalogue.js';
   months.forEach((name,i)=>month.add(new Option(name,String(i+1))));
   const fillDays=(wanted)=>{day.replaceChildren();for(let i=1;i<=new Date(2024,Number(month.value),0).getDate();i++)day.add(new Option(String(i),String(i)));day.value=String(Math.min(wanted,day.options.length));};
   const today=new Date();month.value=String(today.getMonth()+1);fillDays(today.getDate());
-  month.addEventListener('change',()=>fillDays(Number(day.value)));
+  const clearBirthdayResult=()=>{$('#birthday-result').textContent='';$('#birthday-links').replaceChildren();};
+  month.addEventListener('change',()=>{fillDays(Number(day.value));clearBirthdayResult();});
+  day.addEventListener('change',clearBirthdayResult);
   const threshold=[20,19,21,20,21,21,23,23,23,23,22,22];
   const order=['capricorn','aquarius','pisces','aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius'];
   $('#birthday-form').addEventListener('submit',e=>{
     e.preventDefault();const m=Number(month.value)-1,d=Number(day.value);
     const border=Math.abs(d-threshold[m])<=1,key=d<threshold[m]?order[m]:order[(m+1)%12];
     $('#birthday-result').textContent=border?d+' '+months[m]+': гранична дата между '+signs[order[m]][0]+' и '+signs[order[(m+1)%12]][0]+'.':d+' '+months[m]+': традиционно '+signs[key][0]+'. '+signs[key][1];
+    const links=$('#birthday-links');links.replaceChildren();
+    for(const resultKey of (border?[order[m],order[(m+1)%12]]:[key])){
+      const profile=profileLink(resultKey);if(!profile)continue;
+      const link=document.createElement('a');link.className='pill';link.href=profile.getAttribute('href');link.textContent='Профил: '+signs[resultKey][0];links.append(link);
+    }
   });
   refreshDaily();setInterval(refreshDaily,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDaily();});

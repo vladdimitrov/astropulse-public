@@ -27,7 +27,7 @@
     <header class="header wrap">
       <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">☾<i>✦</i></span><span class="brand-text">AstroPulse<span>.eu</span><small>Астрология · Себепознание · Вдъхновение</small></span></a>
       <nav aria-label="Основна навигация">
-        <a class="current" href="#home">Начало</a><a href="#zodiac">Зодии</a><a href="#birthday">Родените на…</a><a href="#horoscope">Хороскопи</a><a href="/natalna-karta/">Натална карта</a><a href="#astrology">Астрология</a>
+        <a class="current" href="#home">Начало</a><a href="#zodiac">Зодии</a><a href="#birthday">Родените на…</a><a href="/horoskopi/">Хороскопи</a><a href="/natalna-karta/">Натална карта</a><a href="#astrology">Астрология</a>
       </nav>
       <div class="header-actions">
         <button class="icon-button" id="favorites-open" aria-label="Запазени мисли" title="Запазени мисли">♡</button>
@@ -46,6 +46,7 @@
             <button type="button" class="share" id="share">Сподели</button>
           </div>
           <p id="share-status" class="status" role="status"></p>
+          <a class="pill natal-cta" href="/natalna-karta/">✦ Изчисли наталната си карта</a>
         </div>
         <img class="wheel" src="/art/zodiac-wheel.webp" alt="" width="780" height="780" fetchpriority="high">
       </section>
@@ -76,7 +77,7 @@
         </section>
         <section class="card" id="horoscope">
           <img src="/art/horoscope.webp" alt="" width="660" height="440" loading="lazy">
-          <div class="card-content"><span class="card-icon" aria-hidden="true">☼</span><h2>Дневен хороскоп</h2><p id="horoscope-note">Дневните хороскопи са в подготовка. Междувременно разгледай символиката на своя знак.</p><a id="horoscope-link" class="pill" href="#zodiac">Към зодиите</a></div>
+          <div class="card-content"><span class="card-icon" aria-hidden="true">☼</span><h2>Дневен хороскоп</h2><p id="horoscope-note">Избери своя знак, за да разгледаш профила и наличния дневен хороскоп.</p><a id="horoscope-link" class="pill" href="#zodiac">Избери зодия</a></div>
         </section>
         <section class="card" id="astrology">
           <img src="/art/astrology.webp" alt="" width="660" height="440" loading="lazy">
@@ -98,11 +99,11 @@
     <button class="close" type="button" aria-label="Затвори">×</button><h2 id="date-title">Родените на…</h2>
     <p>Избери календарна дата. Не запазваме рождени данни.</p>
     <form id="birthday-form"><div class="fields"><label>Месец<select id="month" required></select></label><label>Ден<select id="day" required></select></label></div><button class="pill primary" type="submit">Виж знака</button></form>
-    <p id="birthday-result" role="status"></p><p class="muted">Точният знак на гранична дата зависи от годината и часа. Пълният рожденически каталог предстои.</p>
+    <p id="birthday-result" role="status"></p><div id="birthday-links" class="birthday-links"></div><p class="muted">Точният знак на гранична дата зависи от годината и часа. Пълният рожденически каталог предстои.</p>
   </dialog>
   <dialog id="method-dialog" aria-labelledby="method-title">
     <button class="close" type="button" aria-label="Затвори">×</button><h2 id="method-title">Нашият подход</h2>
-    <p>AstroPulse съчетава традиционна астрологична символика и оригинални вдъхновяващи мисли. Изчислените астрономически факти ще бъдат отделени от интерпретациите.</p><p>Астрологията е символична практика, не научно доказан метод за предсказване. Съдържанието не е здравен, финансов или житейски съвет.</p><p>Това е начална публична бета версия. Дневните хороскопи и пълният каталог се разработват.</p>
+    <p>AstroPulse съчетава традиционна астрологична символика и вдъхновяващи мисли с посочени източници. Изчислените астрономически позиции в наталната карта са отделени от символичните интерпретации.</p><p>Астрологията е символична практика, не научно доказан метод за предсказване. Съдържанието не е здравен, финансов или житейски съвет.</p><p>Това е начална публична бета версия. Дневните хороскопи са в пилотен режим и се показват само за дати с налично одобрено съдържание. Пълният рожденически каталог се разработва.</p>
   </dialog>
   <dialog id="favorites-dialog" aria-labelledby="favorites-title">
     <button class="close" type="button" aria-label="Затвори">×</button><h2 id="favorites-title">Запазени мисли</h2><div id="favorites-list"></div><p class="muted">Любимите мисли се пазят само в този браузър.</p>
