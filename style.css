@@ -53,3 +53,26 @@ html[data-theme=light] .profile-sky:before{background:linear-gradient(to bottom,
 .daily-horoscope-grid p{margin:0;line-height:1.65}
 .daily-guidance{border-left:2px solid var(--gold);padding-left:16px;line-height:1.6}
 @media(max-width:700px){.daily-horoscope-grid{grid-template-columns:1fr;gap:14px}.daily-horoscope{margin-bottom:24px}}
+
+/* Home discovery actions and readable navigation on both photographic themes. */
+.header nav{background:#071226ed;border-radius:10px;box-shadow:0 0 0 5px #071226ed;color:#f6ebd6}
+.header nav a:hover,.header nav .current{color:#f5d477}
+html[data-theme=light] .header nav{background:#faf4e9f5;box-shadow:0 0 0 5px #faf4e9f5;color:#302a28}
+html[data-theme=light] .header nav a:hover,html[data-theme=light] .header nav .current{color:#765619}
+.natal-cta{margin-top:12px;background:#e6c469;color:#201908;font-weight:600;box-shadow:0 5px 18px #00000020}
+.natal-cta:hover{background:#f4d988;color:#201908}
+html[data-theme=light] .natal-cta{background:#e6c469;color:#30230e}
+html[data-theme=light] .natal-cta:hover{background:#f4d988;color:#30230e}
+.birthday-links{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+.birthday-links:empty{display:none}
+
+/* Horoscope directory — permanent navigation, no duplicate daily articles. */
+.hub-intro{display:grid;grid-template-columns:1.3fr .8fr;align-items:center;gap:clamp(24px,5vw,70px);padding:36px 0 42px}
+.hub-intro .profile-lead{margin-bottom:20px}
+.hub-art{width:100%;height:auto;max-height:300px;object-fit:cover;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 30px #00000028}
+.hub-status{padding:14px 18px;border:1px solid var(--line);border-left:3px solid var(--gold-strong);background:var(--panel);border-radius:9px;color:var(--text);line-height:1.55}
+.hub-signs .section-title{margin-bottom:22px}.hub-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.hub-sign{min-height:96px}.hub-sign-theme{color:var(--gold-strong)!important;margin-top:3px}
+.hub-guide{margin:38px auto 16px;max-width:860px;padding:24px 28px;border:1px solid var(--line);border-radius:17px;background:var(--panel)}.hub-guide h2{color:var(--gold-strong);font-size:30px;margin:0 0 16px}.hub-guide p{line-height:1.75;color:var(--text)}.hub-guide a{text-decoration:underline;color:var(--gold-strong)}
+@media(max-width:980px){.hub-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.hub-intro{grid-template-columns:1fr;padding-block:24px;gap:20px}.hub-art{max-height:220px}.hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-guide{padding:20px}}
+@media(max-width:480px){.hub-grid{grid-template-columns:1fr}.hub-sign{min-height:82px}.hub-intro h1{font-size:43px}.hub-guide h2{font-size:26px}}
