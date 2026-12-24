@@ -26,3 +26,24 @@ form{margin-top:24px}label{font-weight:550;font-size:14px;display:block;margin:1
 
 /* Local place search keeps the same gold/navy field treatment. */
 .place-search{position:relative;min-width:0}.place-list{list-style:none;padding:4px;margin:6px 0 0;max-height:232px;overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:10px;overscroll-behavior:contain}.place-list li{padding:9px 10px;border-radius:7px;cursor:pointer;min-height:44px;display:grid;gap:1px;line-height:1.35}.place-list li+li{border-top:1px solid var(--line)}.place-list li:hover,.place-list li[aria-selected=true]{background:var(--panel-solid);color:var(--gold-strong);outline:1px solid var(--line);outline-offset:-1px}.place-list .place-name{font-weight:550;font-size:15px;overflow-wrap:anywhere}.place-list .place-region{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.search-count{margin:6px 0}.manual-toggle{border:0;background:transparent;color:var(--gold-strong);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px 0;min-height:36px;text-align:left}.method a{text-decoration:underline;text-underline-offset:3px}
+
+/* Seven-day transit selector: local calendar dates, never saved. */
+.transit-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+.transit-day{display:grid;gap:4px;justify-items:center;min-height:64px;min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--field);color:var(--text);padding:10px 5px}
+.transit-day:hover{border-color:var(--gold)}.transit-day[aria-pressed=true]{border:2px solid var(--gold);background:var(--panel-solid);color:var(--gold-strong);padding:9px 4px}
+.transit-weekday{font-size:12px;color:var(--muted)}.transit-day-number{font-size:14px;font-weight:650;overflow-wrap:anywhere}
+#selected-transit-date{font-weight:600;color:var(--gold-strong)}
+@media(max-width:600px){.transit-days{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.transit-day{min-height:56px}}
+
+/* Selected-day dashboard combines sky context with adjacent-sample transit changes. */
+.personal-overview{display:grid;grid-template-columns:1fr 1.15fr;gap:12px;margin:12px 0 24px}
+.personal-overview>section{min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel-solid)}
+.personal-overview h3,.personal-highlight-title{font:22px/1.2 var(--serif);color:var(--gold-strong);margin:0 0 12px}
+.personal-sky-grid,.personal-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.personal-sky-grid>div,.personal-count{min-width:0;padding:10px 8px;border-radius:8px;background:var(--field);display:grid;gap:4px;align-content:start}
+.sky-label,.personal-count span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.personal-sky-grid strong{font-size:14px;overflow-wrap:anywhere}.personal-count strong{font:26px/1.1 var(--serif);color:var(--gold-strong)}
+.personal-overview .field-note{margin:10px 0 0}.personal-delta-group h4{margin:12px 0 4px;color:var(--gold-strong)}
+.personal-delta-group ul{margin:0;padding-left:18px}.personal-delta-group li{margin:4px 0;overflow-wrap:anywhere}
+@media(max-width:850px){.personal-overview{grid-template-columns:1fr}}
+@media(max-width:380px){.personal-overview>section{padding:12px}.personal-sky-grid,.personal-counts{gap:5px}.personal-sky-grid>div,.personal-count{padding:8px 5px}}

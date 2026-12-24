@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#071226">
+<title>Синастрия — сравни две натални карти | AstroPulse</title>
+<meta name="description" content="Безплатно сравнение на две натални карти по дата, час и място на раждане. Виж планетарни аспекти, асценденти и домове, без оценки или съхранение на данните.">
+<link rel="canonical" href="https://astropulse.eu/sinastriya/">
+<meta property="og:type" content="website"><meta property="og:title" content="AstroPulse Synastry — две натални карти">
+<meta property="og:description" content="Разгледай символичните връзки между две натални карти и точните планетарни аспекти.">
+<meta property="og:url" content="https://astropulse.eu/sinastriya/"><meta property="og:image" content="https://astropulse.eu/art/zodiac-wheel.webp"><meta property="og:locale" content="bg_BG">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="stylesheet" href="/natalna-karta/assets/style.css"><link rel="stylesheet" href="/sinastriya/synastry.css">
+<script type="module" src="/natalna-karta/assets/synastry.js"></script>
+</head>
+<body><a class="skip" href="#main">Към съдържанието</a><div class="page">
+<header class="ap-header">
+<a class="brand" href="/"><span class="brand-mark" aria-hidden="true">☾<i>✦</i></span><span>AstroPulse<small>.eu</small></span></a>
+<nav aria-label="Основна навигация"><a href="/natalna-karta/">Натална карта</a><a href="/savmestimost/">По зодии</a><span aria-current="page">Синастрия</span></nav>
+<button class="theme" id="theme" type="button" aria-label="Светла тема" aria-pressed="false">☾</button>
+</header>
+<main id="main">
+<div class="intro"><h1>Синастрия на две натални карти</h1><p>Открий символичните връзки между две карти — планети, аспекти и домове. Без процент за съвместимост и без предсказания.</p></div>
+<form id="syn-form" autocomplete="off" hidden>
+<div class="syn-grid" id="syn-fields"></div>
+<div class="syn-actions"><button type="submit" class="gold-button">Сравни картите <span aria-hidden="true">✦</span></button><button type="button" class="outline" id="syn-clear">Изчисти</button></div>
+<p class="field-note">Използвай само данни, които имаш право да въвеждаш. Рождените данни и резултатът се обработват локално и не се съхраняват. Точният местен час е необходим; ако не го знаеш, използвай <a href="/savmestimost/">съвместимостта по зодии</a>.</p>
+<p id="syn-error" class="error" role="alert" hidden></p>
+</form>
+<template id="person-template"><fieldset class="panel input-panel syn-person"><legend></legend>
+<label data-for="date">Дата на раждане</label><input data-field="date" type="date" required min="1900-01-01">
+<label data-for="time">Местен час на раждане</label><input data-field="time" type="time" required>
+<div data-field="search-fields">
+<label data-for="query">Търси населено място</label><input data-field="query" type="search" placeholder="Напр. София, London">
+<label data-for="place">Избери от резултатите</label><select data-field="place" required></select>
+<p class="field-note" data-field="place-note" role="status"></p></div>
+<label class="check"><input data-field="manual" type="checkbox"> Въведи координати ръчно</label>
+<fieldset data-field="coordinates" hidden disabled><legend>Координати и местна часова зона</legend>
+<div class="coord-grid"><div><label data-for="latitude">Ширина (°)</label><input data-field="latitude" type="number" step="any" min="-90" max="90" required></div><div><label data-for="longitude">Дължина (°)</label><input data-field="longitude" type="number" step="any" min="-180" max="180" required></div></div>
+<label data-for="zone">Часова зона (IANA)</label><input data-field="zone" type="text" list="syn-zones" placeholder="Europe/Sofia" required spellcheck="false">
+</fieldset>
+<div data-field="overlap-box" hidden><label data-for="overlap">Повторен местен час</label><select data-field="overlap" disabled><option value="reject">Избери вариант</option><option value="earlier">Първи час</option><option value="later">Втори час</option></select><p class="field-note" data-field="overlap-note"></p></div>
+</fieldset></template>
+<datalist id="syn-zones"></datalist>
+<noscript><p>За локалните изчисления е необходим JavaScript.</p></noscript>
+<section id="syn-result" class="panel syn-result" hidden aria-labelledby="syn-result-title">
+<h2 id="syn-result-title" tabindex="-1">Вашите две карти</h2><p id="syn-summary" role="status" class="field-note"></p>
+<div id="syn-wheels" class="syn-grid"></div>
+<section aria-labelledby="syn-focus-title"><h2 id="syn-focus-title">Три най-близки аспекта</h2><p class="field-note">Подредени по относителен орбис; символични покани за разговор, а не оценка на отношенията.</p><div id="syn-focus" class="transit-cards"></div></section>
+<section aria-labelledby="syn-aspects-title"><h2 id="syn-aspects-title">Всички аспекти между картите</h2>
+<label for="syn-filter">Покажи аспект</label><select id="syn-filter"><option value="all">Всички</option><option value="conjunction">Съвпад</option><option value="sextile">Секстил</option><option value="square">Квадрат</option><option value="trine">Тригон</option><option value="opposition">Опозиция</option></select>
+<p id="syn-filter-state" role="status" class="field-note"></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Човек А</th><th scope="col">Аспект</th><th scope="col">Човек Б</th><th scope="col">Орбис</th></tr></thead><tbody id="syn-aspects"></tbody></table></div></section>
+<section aria-labelledby="syn-overlay-title"><h2 id="syn-overlay-title">Позиции и домове в другата карта</h2><p class="field-note">Домовете са по системата Whole Sign. При неподдържана ширина липсващият асцендент и домове се отбелязват с „—“.</p><div id="syn-overlay" class="syn-grid"></div></section>
+</section>
+<section class="panel syn-guide"><h2>Какво е синастрия?</h2><p>Синастрията е астрологична традиция, която сравнява еклиптичните дължини на небесните тела в две натални карти. Този калкулатор показва съвпад (0°), секстил (60°), квадрат (90°), тригон (120°) и опозиция (180°). Допустимите орбиси са съответно 6°, 4°, 5°, 5° и 6°. Орбисът показва отклонението от точния ъгъл.</p><p>Изчисленията използват Astronomy Engine, тропически зодиак и Whole Sign домове. За ширини от 66° нагоре асцендентът не се изчислява в тази версия. Символичните интерпретации не са научно доказана оценка на отношенията. Реално общуване, взаимно уважение и лични избори са по-важни от всяка карта.</p></section>
+</main><footer><span>AstroPulse.eu</span><a href="/poveritelnost/">Поверителност</a></footer></div></body></html>
