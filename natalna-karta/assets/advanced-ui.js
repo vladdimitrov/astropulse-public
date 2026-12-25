@@ -18,13 +18,27 @@ function placeSearch(queryId,selectId,noteId){
 }
 const form=$('tool-form');let revision=0;
 function clearOutput(){revision++;if($('tool-result'))$('tool-result').hidden=true;if($('tool-rows'))$('tool-rows').replaceChildren();if($('tool-events'))$('tool-events').replaceChildren();status('');}
+const profiles=()=>{try{const rows=JSON.parse(localStorage.getItem('astropulse:profiles:v1')||'[]');return Array.isArray(rows)?rows.filter(p=>p&&typeof p.id==='string'&&typeof p.label==='string'&&p.input&&typeof p.input.date==='string').slice(0,5):[];}catch{return [];}};
+const timed=p=>typeof p?.input?.time==='string'&&/^\d{2}:\d{2}$/.test(p.input.time);
 function birthReader(){
- const read=placeSearch('birth-query','birth-place','birth-note');
+ const read=placeSearch('birth-query','birth-place','birth-note'),select=$('saved-birth'),manual=$('birth-manual'),rows=profiles().filter(timed);
  $('birth-date').max=sofiaDate();
- return ()=>{const p=read();if(!p)throw Error('Избери място на раждане.');
+ for(const p of rows){const o=el('option',p.label);o.value=p.id;select.append(o);}
+ function sync(){manual.disabled=!!select.value;$('saved-birth-note').textContent=select.value?'Използваме запазените данни само за тази локална калкулация.':rows.length?'Можеш да избереш профил с точен час или да въведеш нови данни.':'Няма запазени профили с точен час. Създай профил в наталната карта.';}
+ select.addEventListener('change',sync);sync();
+ return ()=>{if(select.value){const p=profiles().find(p=>p.id===select.value&&timed(p));if(!p)throw Error('Профилът вече не е наличен.');return calculateNatal(p.input);}const p=read();if(!p)throw Error('Избери място на раждане.');
  return calculateNatal({date:$('birth-date').value,time:$('birth-time').value,timeZone:p.timeZone,latitude:p.latitude,longitude:p.longitude,disambiguation:$('birth-overlap').value});};
 }
-if(mode==='sky'){
+if(mode==='personal'){
+ function refresh(){
+  const rows=profiles(),target=$('personal-profiles');target.replaceChildren();
+  if(!rows.length)target.append(el('p','Нямаш запазени профили. Създай натална карта и я запази по избор.'));
+  for(const p of rows){const card=el('section',undefined,'tools-profile');card.append(el('h3',p.label),el('p',timed(p)?'Профил с точен час':'Профил без точен час','field-note'));const a=el('a','Отвори наталната карта','outline');a.href='/natalna-karta/';card.append(a);target.append(card);}
+  let n=0;try{const d=JSON.parse(localStorage.getItem('astropulse:journal:v1')||'{}');if(d&&typeof d==='object'&&!Array.isArray(d))n=Object.entries(d).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&typeof v==='string'&&v.trim()).length;}catch{}
+  $('personal-journal').textContent=n===0?'Няма запазени записи.':n===1?'1 запазен запис':n+' запазени записа';
+ }
+ form.addEventListener('submit',e=>e.preventDefault());window.addEventListener('storage',refresh);window.addEventListener('pageshow',refresh);refresh();
+}else if(mode==='sky'){
  $('sky-date').value=sofiaDate();
  function render(){clearOutput();try{
   const date=$('sky-date').value,d=skyDay(date);
