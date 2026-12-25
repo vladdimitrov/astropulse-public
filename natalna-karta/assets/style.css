@@ -47,3 +47,5 @@ form{margin-top:24px}label{font-weight:550;font-size:14px;display:block;margin:1
 .personal-delta-group ul{margin:0;padding-left:18px}.personal-delta-group li{margin:4px 0;overflow-wrap:anywhere}
 @media(max-width:850px){.personal-overview{grid-template-columns:1fr}}
 @media(max-width:380px){.personal-overview>section{padding:12px}.personal-sky-grid,.personal-counts{gap:5px}.personal-sky-grid>div,.personal-count{padding:8px 5px}}
+
+.local-profiles{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}.local-profiles h3{font:20px/1.2 var(--serif);color:var(--gold-strong);margin:0}.local-profiles .outline{margin-top:8px;white-space:normal}.local-profiles .outline:disabled{opacity:.5;cursor:default}.profile-actions{display:flex;flex-wrap:wrap;gap:8px}

@@ -11,7 +11,7 @@ const put=(id,t)=>{$(id).textContent=t};
 const fmtDate=d=>new Intl.DateTimeFormat('bg-BG',{dateStyle:'long',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
 const number=n=>new Intl.NumberFormat('bg-BG',{maximumFractionDigits:2}).format(n);
 function withinSign(lon){const minutes=Math.floor((lon%30)*60+1e-8);return Math.floor(minutes/60)+'° '+String(minutes%60).padStart(2,'0')+'′';}
-let selectedPlace=null,manualMode=false,results=[],activeIndex=-1;
+let selectedPlace=null,manualMode=false,results=[],activeIndex=-1,lastInput=null;
 const placeList=$('place-list'),placeCount=$('place-count'),manualToggle=$('manual-toggle');
 function closePlaces(){
  placeList.hidden=true;placeCount.hidden=true;place.setAttribute('aria-expanded','false');
@@ -75,6 +75,7 @@ function syncFields(){
 function clearAmbiguity(){ambiguity.hidden=true;ambiguity.disabled=true;$('time-options').replaceChildren();}
 function clearError(){$('form-error').hidden=true;put('form-error','');}
 function clearResult(){
+ lastInput=null;$('profile-save').disabled=true;
  $('before').hidden=false;$('result').hidden=true;$('today').hidden=true;$('placements').hidden=true;
  for(const id of ['chart-wrap','big-three','transit-cards','transit-days','personal-counts','personal-delta-list','positions-body','aspects-list'])$(id).replaceChildren();
  $('chart-wrap').hidden=true;$('transit-week').hidden=true;$('personal-overview').hidden=true;$('personal-changes').hidden=true;$('personal-highlight-title').hidden=true;$('personal-delta-details').open=false;$('aspects').hidden=true;$('aspects').open=false;
@@ -234,6 +235,7 @@ function render(chart,input){
  const cards=$('big-three');cards.replaceChildren();
  for(const b of ['Sun','Moon','Ascendant'])cards.append(renderMini(b,b==='Ascendant'?chart.ascendant:chart.positions.find(p=>p.body===b),chart));
  renderPositions(chart);renderToday(chart);
+ lastInput={...input,disambiguation:chart.disambiguation??input.disambiguation};if(production)$('profile-save').disabled=false;
  $('result-title').focus({preventScroll:true});$('result').scrollIntoView({block:'nearest'});
 }
 form.addEventListener('submit',e=>{
@@ -249,3 +251,36 @@ form.addEventListener('submit',e=>{
  }
 });
 form.reset();syncFields();
+if(production){
+ const key='astropulse:profiles:v1',select=$('profile-select'),name=$('profile-name');
+ const read=()=>{try{const rows=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(rows)?rows.filter(p=>p&&typeof p.id==='string'&&typeof p.label==='string'&&p.input&&typeof p.input.date==='string').slice(0,5):[];}catch{return [];}};
+ const write=rows=>{if(rows.length)localStorage.setItem(key,JSON.stringify(rows));else localStorage.removeItem(key);};
+ function refresh(selected=''){
+  const rows=read(),empty=choose('option','','Избери профил');empty.value='';select.replaceChildren(empty);
+  for(const p of rows){const o=choose('option','',p.label);o.value=p.id;select.append(o);}
+  select.value=selected;$('profile-load').disabled=!select.value;$('profile-remove').disabled=!select.value;
+ }
+ select.addEventListener('change',()=>refresh(select.value));
+ $('profile-save').addEventListener('click',()=>{
+  try{
+   if(!lastInput)return;
+   const rows=read();if(rows.length>=5){put('profile-status','До 5 профила. Изтрий един, преди да добавиш нов.');return;}
+   const label=name.value.trim()||'Карта '+(rows.length+1),id=crypto.randomUUID();
+   const {date,time,timeZone,latitude,longitude,disambiguation}=lastInput;
+   rows.push({id,label,input:{date,time,timeZone,latitude,longitude,disambiguation}});
+   write(rows);name.value='';refresh(id);put('profile-status','Запазено само в този браузър.');
+  }catch{put('profile-status','Локалното хранилище не е достъпно.');}
+ });
+ $('profile-load').addEventListener('click',()=>{
+  const p=read().find(x=>x.id===select.value);if(!p)return;
+  form.reset();selectedPlace=null;manualMode=true;closePlaces();clearAmbiguity();clearError();clearResult();
+  date.value=p.input.date;time.value=p.input.time??'';unknown.checked=!p.input.time;
+  $('latitude').value=p.input.latitude;$('longitude').value=p.input.longitude;$('time-zone').value=p.input.timeZone;
+  syncFields();put('profile-status','Данните са заредени. Провери ги и натисни „Изчисли моята карта“. При повторен час избери вариант отново.');date.focus();
+ });
+ $('profile-remove').addEventListener('click',()=>{
+  try{write(read().filter(p=>p.id!==select.value));refresh();put('profile-status','Профилът е изтрит.');}catch{put('profile-status','Локалното хранилище не е достъпно.');}
+ });
+ $('local-profiles').hidden=false;refresh();
+}
+

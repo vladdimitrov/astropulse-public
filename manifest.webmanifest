@@ -1,0 +1,19 @@
+{
+  "name": "AstroPulse",
+  "short_name": "AstroPulse",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#060e20",
+  "theme_color": "#071226",
+  "lang": "bg",
+  "icons": [
+    {
+      "src": "/art/zodiac-wheel.webp",
+      "sizes": "900x900",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}
