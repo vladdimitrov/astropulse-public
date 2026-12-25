@@ -20,7 +20,7 @@
   <link rel="preload" href="/art/hero.webp" as="image">
   <script type="module" src="/app.js"></script>
   <meta name="google-site-verification" content="65VyDQGwP0Opt8jjacYJyyL7MYpCwjFMYRcoK6ukpRg">
-<script type="module" src="/horoscope-pilot.js"></script></head>
+<link rel="manifest" href="/manifest.webmanifest"><script src="/pwa-install.js" defer></script><script type="module" src="/horoscope-pilot.js"></script></head>
 <body>
   <a class="skip" href="#home">Към съдържанието</a>
   <div class="sky">
@@ -93,7 +93,7 @@
           <div class="sky-widget"><iframe src="https://weatherpulse.eu/widget/kp.html?theme=dark" width="540" height="290" title="Магнитни бури — Weather Pulse" loading="lazy"></iframe><p class="sky-credit">Магнитни бури: <a href="https://weatherpulse.eu/magnitni-buri/">WeatherPulse</a></p></div>
         </div>
       </section>
-    </main>
+    <p><a class="pill" href="/en/" lang="en">English astrology profiles</a></p><section class="wrap"><h2>Астрологични инструменти</h2><div class="actions"><a class="pill" href="/nebe/">AstroPulse Sky — небето днес</a><a class="pill" href="/solarna-karta/">Соларна карта — Solar Return</a><a class="pill" href="/lichen-kalendar/">Личен астрологичен календар</a><a class="pill" href="/dnevnik/">AstroPulse Journal — личен дневник</a></div></section><section class="wrap"><button id="pwa-enable" class="pill" type="button">Инсталирай AstroPulse</button><p id="pwa-status" role="status"></p><label for="reminder-time">Час за ежедневно напомняне</label> <input type="time" id="reminder-time" value="08:00"> <button type="button" class="pill" id="reminder-download">Изтегли календарно напомняне</button><p id="reminder-status" role="status"></p></section></main>
   </div>
   <footer class="wrap footer"><span>AstroPulse.eu</span><span>Астрологията не е научно доказана прогноза.</span><span><a href="/poveritelnost/">Поверителност</a> · Бета версия</span></footer>
   <dialog id="date-dialog" aria-labelledby="date-title">

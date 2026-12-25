@@ -62,7 +62,16 @@
     <button class="gold-button" type="submit">Изчисли моята карта <span aria-hidden="true">✦</span></button>
     <p class="error" id="form-error" role="alert" hidden></p>
    </form>
-   <div class="privacy"><span aria-hidden="true">◇</span><p>Данните се обработват само в този браузър. Не се записват и не се изпращат.</p></div>
+   <section id="local-profiles" class="local-profiles" hidden aria-labelledby="local-profile-title">
+    <h3 id="local-profile-title">Запазени карти на това устройство</h3>
+    <p class="field-note">По избор. Рождените данни се пазят локално без криптиране и синхронизация. Използвай само собствени данни или данни с разрешение.</p>
+    <label for="profile-name">Име на профила (по желание)</label><input id="profile-name" type="text" maxlength="40" placeholder="Напр. Моята карта" autocomplete="off">
+    <button id="profile-save" class="outline" type="button" disabled>Запази изчислената карта</button>
+    <label for="profile-select">Локален профил</label><select id="profile-select"></select>
+    <div class="profile-actions"><button id="profile-load" class="outline" type="button" disabled>Зареди данните</button><button id="profile-remove" class="outline" type="button" disabled>Изтрий профила</button></div>
+    <p id="profile-status" class="field-note" role="status"></p>
+   </section>
+   <div class="privacy"><span aria-hidden="true">◇</span><p>Данните се обработват само в този браузър. Не се изпращат; записват се само ако изрично запазиш локален профил.</p></div>
   </section>
   <section class="visual-panel panel" aria-label="Натална карта">
    <div id="before" class="before">
